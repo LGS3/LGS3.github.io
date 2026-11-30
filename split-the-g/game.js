@@ -306,7 +306,7 @@ function row(place, name, why, pts, extra) {
   if (extra) { const s = document.createElement('small'); s.textContent = extra; li.append(s); }
   return li;
 }
-const pts = g => g && Scoring.scored(g) ? Scoring.big(g) : '–', mmOf = g => pts(g) + (g && Scoring.scored(g) ? '%' : '');
+const pts = g => g && Scoring.scored(g) ? Scoring.big(g) : '–', mmOf = g => pts(g);
 function list() {
   if (st.format === 'knockout') {
     const rows = st.results.slice().reverse().map(r => row('✓', r.name, r.walkover ? r.winner + ' goes through · walkover' : r.winner + ' beat ' + (r.winner === r.a ? r.b : r.a), r.walkover ? '' : pts(r.winner === r.a ? r.glassA : r.glassB),
@@ -331,7 +331,7 @@ function record(turn, now) {
   st = game.add({type: 'glass', player: who, ...turn}); lastGlass = st.glasses.concat(st.held).find(g => g.id === game.events[game.events.length - 1].id) || {player: who, id: game.events[game.events.length - 1].id};
   last = Scoring.scored(turn) ? {h: turn.percent / 100, spread: (turn.sigma || 0) / 100, leftAt: null} : null;
   persist(); list(); title();
-  const good = Scoring.scored(turn), head = who + (good ? ' · ' + mmOf(turn) + ' ' + Scoring.side(turn) : ' · no score'), spoken = good ? who + ', ' + pts(turn) + ' percent, ' + Scoring.side(turn) + '.' : who + ', no score.';
+  const good = Scoring.scored(turn), head = who + (good ? ' · ' + mmOf(turn) + ' ' + Scoring.side(turn) : ' · no score'), spoken = good ? who + ', ' + pts(turn).replace('.', ' point ') + ', ' + Scoring.side(turn) + '.' : who + ', no score.';
   let more = '', extra = '';
   if (st.format === 'knockout') {
     const done = st.results[before];
@@ -354,7 +354,7 @@ function finish(now, head) {
   const best = knock ? (st.results.filter(r => !r.walkover).pop() || null) : winners[0];
   const text = knock ? (st.champion ? st.champion + ' wins the knockout' : 'Nobody left to play') : !best ? 'No readable splits this round' : winners.length === 1 ? best.player + ' wins' : winners.map(r => r.player).join(' & ') + ' tie';
   $('winner').textContent = text;
-  sounds.play(knock || winners.length === 1 ? 'winner' : 'tie'); voice((head ? head.replace(' · ', ', ').replace('% ', ' percent ') + '. ' : '') + text + '.', true);
+  sounds.play(knock || winners.length === 1 ? 'winner' : 'tie'); voice((head ? head.replace(' · ', ', ') + '. ' : '') + text + '.', true);
   const featured = knock ? (best ? [best.glassA, best.glassB].filter(g => g && g.photo).sort((a, b) => (b.player === best.winner) - (a.player === best.winner)) : []) : (winners.length > 1 ? winners : rows.slice(0, 2)).filter(r => r.photo);
   $('final-photos').replaceChildren(...featured.map(r => {
     const figure = document.createElement('figure'), image = document.createElement('img'), label = document.createElement('figcaption');

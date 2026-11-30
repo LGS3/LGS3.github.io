@@ -41,7 +41,7 @@ function board() {
   el('board').replaceChildren(...rows.map(row => {
     const li = document.createElement('li');
     const pts = document.createElement('b'), fine = document.createElement('small');
-    pts.className = 'pts'; pts.textContent = Scoring.big(row) + (Scoring.scored(row) ? '%' : '');
+    pts.className = 'pts'; pts.textContent = Scoring.big(row);
     li.title = describe(row) + ' · ' + Scoring.confidence(row);
     li.append('#' + row.rank + '  ' + row.name + ' · ' + Scoring.verdict(row), pts);
     return li;
@@ -103,7 +103,7 @@ function draw() {
   closeUp();
   const result = evaluate(lines);
   el('line-legend').hidden = !result;
-  el('score').textContent = result ? Scoring.big(current(result)) + '% ' + Scoring.side(current(result)) : 'No score';
+  el('score').textContent = result ? Scoring.big(current(result)) + ' ' + Scoring.side(current(result)) : 'No score';
   el('verdict').textContent = result ? Scoring.verdict(current(result)) : '';
   el('badge').hidden = !result;
   if (result && image) el('badge').classList.toggle('top', lines[2] > .7*image.height);

@@ -65,9 +65,9 @@ const Scoring = (() => {
     return (known ? '' : 'about ') + size + (mm < .05 ? ' from' : ' ' + way) + ' the lip';
   }
   const mm = (turn, heightMM) => scored(turn) ? Math.abs(turn.percent) / 100 * (heightMM > 0 ? heightMM : USUAL_G_MM) : null;
-  // The score the players see: that percentage, smallest wins. Two decimal places under 1%.
-  const big = turn => { if (!scored(turn)) return '–'; const v = miss(turn); return v < 1 ? v.toFixed(2) : v < 10 ? v.toFixed(1) : v.toFixed(0); };
-  const side = turn => !scored(turn) ? '' : turn.pixel && Math.abs(turn.percent) <= .5*turn.pixel || big(turn) === '0.00' ? 'on the line' : turn.percent > 0 ? 'above' : 'below';
+  // The score the players see: 100 minus that percentage. 100 is a perfect split, and the closest glass has the highest score.
+  const big = turn => { if (!scored(turn)) return '–'; const m = miss(turn), v = 100 - m; // no floor: a line further away than the glass is tall goes below zero return m < .005 ? '100' : m < 1 ? v.toFixed(2) : v.toFixed(1); };
+  const side = turn => !scored(turn) ? '' : turn.pixel && Math.abs(turn.percent) <= .5*turn.pixel || big(turn) === '100' ? 'on the line' : turn.percent > 0 ? 'above' : 'below';
   return {glass, miss, mm, big, side, median, combine, tolerance, rank, confidence, describe, scored, points, verdict, distance, USUAL_G_MM};
 })();
 if (typeof module !== 'undefined') module.exports = Scoring;

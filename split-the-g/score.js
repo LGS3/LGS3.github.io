@@ -41,7 +41,7 @@ function board() {
   el('board').replaceChildren(...rows.map(row => {
     const li = document.createElement('li');
     const pts = document.createElement('b'), fine = document.createElement('small');
-    pts.className = 'pts'; pts.textContent = Scoring.points(row);
+    pts.className = 'pts'; pts.textContent = Scoring.big(row) + (Scoring.scored(row) ? '%' : '');
     li.title = describe(row) + ' · ' + Scoring.confidence(row);
     li.append('#' + row.rank + '  ' + row.name + ' · ' + Scoring.verdict(row), pts);
     return li;
@@ -103,11 +103,11 @@ function draw() {
   closeUp();
   const result = evaluate(lines);
   el('line-legend').hidden = !result;
-  el('score').textContent = result ? Scoring.points(current(result)) + ' / 100' : 'No score';
+  el('score').textContent = result ? Scoring.big(current(result)) + '% ' + Scoring.side(current(result)) : 'No score';
   el('verdict').textContent = result ? Scoring.verdict(current(result)) : '';
   el('badge').hidden = !result;
   if (result && image) el('badge').classList.toggle('top', lines[2] > .7*image.height);
-  if (result) { el('badge').firstChild.textContent = Scoring.points(current(result)); el('badge').lastChild.textContent = Scoring.verdict(current(result)) + ' \u00b7 ' + Scoring.distance(current(result), round.heightMM); }
+  if (result) { el('badge').firstChild.textContent = Scoring.big(current(result)); el('badge').lastChild.textContent = Scoring.verdict(current(result)) + ' \u00b7 ' + Scoring.distance(current(result), round.heightMM); }
   el('resolution').textContent = result ?
     describe(current(result)) + ' · ' + Scoring.confidence(current(result)) + '. ' +
     (reading?.finder === 'word' ? 'The print reader read \u201c' + reading.read + '\u201d (' + reading.view + '); ' + reading.letter + '. ' :

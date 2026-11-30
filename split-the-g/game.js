@@ -73,7 +73,7 @@ function chips() {
   const who = st.format === 'knockout' ? (st.match ? [st.match.a, st.match.b] : []) : st.names;
   $('turns').replaceChildren(...who.map(name => {
     const li = document.createElement('li'), turn = st.format === 'knockout' ? st.have[name] : st.turns.find(t => t.player === name);
-    li.textContent = turn ? (Scoring.scored(turn) ? Scoring.points(turn) : '–') : short(name);
+    li.textContent = turn ? pts(turn) : short(name);
     li.className = turn ? 'done' : name === st.current && !['empty', 'check', 'clear'].includes(state) ? 'now' : '';
     li.title = name; return li;
   }));
@@ -146,7 +146,7 @@ async function openCamera(video) {
 async function start(isDemo, saved) {
   const id = ++request; job++; busy = false; stopFeed(); demo = isDemo; empty = null; ref = null; last = null; lastGlass = null; fails = 0; misses = 0; anchor = null; seen = {};
   if (saved) setMode(saved.mode === 'hand' ? 'hand' : 'holder');
-  heightMM = Number($('physical').value) || null; seconds = Number($('seconds').value); showBands = $('bands').checked;
+  heightMM = Number($('physical').value) || null; Scoring.glass.above = Number($('above').value) || 6.5; Scoring.glass.below = Number($('below').value) || 9; seconds = Number($('seconds').value); showBands = $('bands').checked;
   lastVideo = -1; stalled = false; $('message').textContent = ''; $('skip').hidden = true;
   try {
     const names = isDemo ? ['Player 1', 'Player 2', 'Player 3'] : roster();
@@ -306,11 +306,11 @@ function row(place, name, why, pts, extra) {
   if (extra) { const s = document.createElement('small'); s.textContent = extra; li.append(s); }
   return li;
 }
-const pts = g => g && Scoring.scored(g) ? Scoring.points(g) : '–';
+const pts = g => g && Scoring.scored(g) ? Scoring.big(g) : '–', mmOf = g => pts(g) + (g && Scoring.scored(g) ? '%' : '');
 function list() {
   if (st.format === 'knockout') {
     const rows = st.results.slice().reverse().map(r => row('✓', r.name, r.walkover ? r.winner + ' goes through · walkover' : r.winner + ' beat ' + (r.winner === r.a ? r.b : r.a), r.walkover ? '' : pts(r.winner === r.a ? r.glassA : r.glassB),
-      r.walkover ? '' : r.a + ' ' + pts(r.glassA) + ' · ' + r.b + ' ' + pts(r.glassB) + (r.ties ? ' · after ' + r.ties + ' tie' + (r.ties > 1 ? 's' : '') : '')));
+      r.walkover ? '' : r.a + ' ' + mmOf(r.glassA) + ' · ' + r.b + ' ' + mmOf(r.glassB) + (r.ties ? ' · after ' + r.ties + ' tie' + (r.ties > 1 ? 's' : '') : '')));
     if (st.match) rows.unshift(row('▶', st.match.name, st.match.a + ' v ' + st.match.b, '', st.tie ? 'Too close to call. One more glass each.' : ''));
     $('leader').replaceChildren(...rows); $('fine').hidden = true; return [];
   }
@@ -331,7 +331,7 @@ function record(turn, now) {
   st = game.add({type: 'glass', player: who, ...turn}); lastGlass = st.glasses.concat(st.held).find(g => g.id === game.events[game.events.length - 1].id) || {player: who, id: game.events[game.events.length - 1].id};
   last = Scoring.scored(turn) ? {h: turn.percent / 100, spread: (turn.sigma || 0) / 100, leftAt: null} : null;
   persist(); list(); title();
-  const good = Scoring.scored(turn), head = who + (good ? ' · ' + Scoring.points(turn) + ' / 100' : ' · no score'), spoken = good ? who + ', ' + Scoring.points(turn) + '. ' + Scoring.verdict(turn).split(' · ').pop() + '.' : who + ', no score.';
+  const good = Scoring.scored(turn), head = who + (good ? ' · ' + mmOf(turn) + ' ' + Scoring.side(turn) : ' · no score'), spoken = good ? who + ', ' + pts(turn) + ' percent, ' + Scoring.side(turn) + '.' : who + ', no score.';
   let more = '', extra = '';
   if (st.format === 'knockout') {
     const done = st.results[before];
@@ -354,18 +354,18 @@ function finish(now, head) {
   const best = knock ? (st.results.filter(r => !r.walkover).pop() || null) : winners[0];
   const text = knock ? (st.champion ? st.champion + ' wins the knockout' : 'Nobody left to play') : !best ? 'No readable splits this round' : winners.length === 1 ? best.player + ' wins' : winners.map(r => r.player).join(' & ') + ' tie';
   $('winner').textContent = text;
-  sounds.play(knock || winners.length === 1 ? 'winner' : 'tie'); voice((head ? head.replace(' · ', ', ').replace(' / 100', '') + '. ' : '') + text + '.', true);
+  sounds.play(knock || winners.length === 1 ? 'winner' : 'tie'); voice((head ? head.replace(' · ', ', ').replace('% ', ' percent ') + '. ' : '') + text + '.', true);
   const featured = knock ? (best ? [best.glassA, best.glassB].filter(g => g && g.photo).sort((a, b) => (b.player === best.winner) - (a.player === best.winner)) : []) : (winners.length > 1 ? winners : rows.slice(0, 2)).filter(r => r.photo);
   $('final-photos').replaceChildren(...featured.map(r => {
     const figure = document.createElement('figure'), image = document.createElement('img'), label = document.createElement('figcaption');
     image.src = r.photo; image.alt = 'Scored picture for ' + r.player + ' showing the G lip and the foam line';
     const won = knock ? r.player === best.winner : winners.some(w => w.player === r.player);
-    label.textContent = (won ? (winners.length > 1 ? 'Joint winner' : 'Winner') : 'Runner-up') + ' · ' + r.player + ' · ' + pts(r) + ' / 100';
+    label.textContent = (won ? (winners.length > 1 ? 'Joint winner' : 'Winner') : 'Runner-up') + ' · ' + r.player + ' · ' + mmOf(r) + ' ' + Scoring.side(r);
     figure.append(image, label); return figure;
   }));
   const top = knock ? (best ? (best.winner === best.a ? best.glassA : best.glassB) : null) : best;
-  $('top-score').hidden = !top || !Scoring.scored(top); if (top && Scoring.scored(top)) $('top-score').firstChild.textContent = Scoring.points(top);
-  $('winning').textContent = knock ? (best ? best.name + ' · ' + best.a + ' ' + pts(best.glassA) + ' · ' + best.b + ' ' + pts(best.glassB) : '') : !best ? 'Every turn was skipped.' : winners.length === 1 ? Scoring.verdict(best) : 'Too close for the camera to separate · ' + winners.map(r => r.player + ' scored ' + Scoring.points(r)).join(', ') + '.';
+  $('top-score').hidden = !top || !Scoring.scored(top); if (top && Scoring.scored(top)) $('top-score').firstChild.textContent = pts(top);
+  $('winning').textContent = knock ? (best ? best.name + ' · ' + best.a + ' ' + mmOf(best.glassA) + ' · ' + best.b + ' ' + mmOf(best.glassB) : '') : !best ? 'Every turn was skipped.' : winners.length === 1 ? Scoring.verdict(best) : 'Too close for the camera to separate · ' + winners.map(r => r.player + ' ' + mmOf(r)).join(', ') + '.';
   $('badge').hidden = true; $('again').textContent = knock ? 'New knockout · same players' : 'Rematch · same players';
   show('out'); persist();
   if (!demo) try { localStorage.setItem('split-live-result', JSON.stringify({rules: 4, title: text, summary: $('winning').textContent})); }
@@ -390,7 +390,7 @@ const TROUBLE = {
 function showScore(shown, score) {
   camera.putImageData(shown.raw, 0, 0); render(shown.mark, shown.foam);
   keepScoreFrame = true; $('key').hidden = false;
-  $('badge').classList.toggle('top', shown.mark.target > .7*H); $('badge').firstChild.textContent = Scoring.points(score); $('badge').lastChild.textContent = Scoring.verdict(score) + ' · ' + Scoring.distance(score, heightMM); $('badge').hidden = false;
+  $('badge').classList.toggle('top', shown.mark.target > .7*H); $('badge').firstChild.textContent = pts(score); $('badge').lastChild.textContent = Scoring.side(score) + (Scoring.side(score) === 'on the line' ? '' : ' the lip') + ' · ' + Scoring.verdict(score).split(' · ')[0]; $('badge').hidden = false;
 }
 const middle = (good, score) => good.reduce((a, b) => Math.abs(a.percent - score.percent) <= Math.abs(b.percent - score.percent) ? a : b);
 const asReading = (look, raw) => ({percent: look.percent, sigmaPx: look.sigmaPx, h: look.px, hidden: look.hidden, measured: look.measured, mark: look.mark, foam: look.foam, raw});

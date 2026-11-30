@@ -55,7 +55,7 @@ button.main:active,#start:active{transform:translateY(3px);box-shadow:0 1px 0 #0
 
 /* ---- Score in the frame; details below ---- */
 #badge{left:50%;top:auto;bottom:12px;transform:translateX(-50%);flex-direction:column;gap:2px;text-align:center;padding:10px 22px 12px;border-width:3px;border-radius:18px;box-shadow:0 8px 24px rgba(0,0,0,.35);min-width:60%}
-#badge b{font-size:clamp(3.6rem,17vw,5.6rem)}#badge b::after{content:" / 100";font-size:.28em;color:#f8f4e7;font-weight:normal}#badge span{max-width:none;font-size:1.05rem}
+#badge b{font-size:clamp(3.6rem,17vw,5.6rem)}#badge b::after{content:"%";font-size:.28em;color:#f8f4e7;font-weight:normal}#badge span{max-width:none;font-size:1.05rem}
 .photo-stage{border-radius:12px;overflow:hidden;background:#102820}.photo-stage canvas{border-radius:0}
 .quiet,.quiet small{font-size:.85rem;color:#4a6056;margin:.35rem 0}
 #leader .why{font-size:.9rem;color:#4a6056}#fine,.more{margin:14px 0;font-size:.85rem;color:#4a6056}#fine ol{margin:6px 0;padding:0}#fine li{display:block;border:0;padding:3px 0}

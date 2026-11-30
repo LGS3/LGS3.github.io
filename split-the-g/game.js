@@ -112,6 +112,7 @@ function offerResume() {
   let saved = null; try { saved = JSON.parse(localStorage.getItem(SAVE)); } catch (error) { /* nothing saved */ }
   let open = false; try { open = !!saved && !Play.create(saved.start, saved.events).state().done; } catch (error) { open = false; }
   $('resume').hidden = !open; $('resume').onclick = () => start(false, saved);
+  if (open) $('resume').textContent = 'Carry on the last game · ' + (saved.start.format === 'knockout' ? 'knockout' : 'everyone once') + ', ' + saved.start.names.length + ' players';
 }
 
 // Each camera failure has its own cause and its own way out.

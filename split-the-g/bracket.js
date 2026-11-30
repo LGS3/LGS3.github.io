@@ -54,6 +54,6 @@ const Bracket = (() => {
     m.done = true; m.played = true; m.winner = winner; m.loser = winner === a ? b : a; return settle(t); }
   // How big a tournament is before it starts: real matches, drinks, and free passes in the first round.
   function size(n, second) { let s = 4; while (s < n) s *= 2; return {matches: second ? 2*n - 2 : n - 1, drinks: 2*(second ? 2*n - 2 : n - 1), passes: s - n}; }
-  return {MAX, MIN, order, make, next, report, size};
+  return {MAX, MIN, order, make, next, report, size, who};
 })();
 if (typeof module !== 'undefined') module.exports = Bracket;

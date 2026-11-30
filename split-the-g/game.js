@@ -146,7 +146,7 @@ async function openCamera(video) {
 async function start(isDemo, saved) {
   const id = ++request; job++; busy = false; stopFeed(); demo = isDemo; empty = null; ref = null; last = null; lastGlass = null; fails = 0; misses = 0; anchor = null; seen = {};
   if (saved) setMode(saved.mode === 'hand' ? 'hand' : 'holder');
-  heightMM = Number($('physical').value) || null; Scoring.glass.above = Number($('above').value) || 6.5; Scoring.glass.below = Number($('below').value) || 9; seconds = Number($('seconds').value); showBands = $('bands').checked;
+  heightMM = Number($('physical').value) || null; seconds = Number($('seconds').value); showBands = $('bands').checked;
   lastVideo = -1; stalled = false; $('message').textContent = ''; $('skip').hidden = true;
   try {
     const names = isDemo ? ['Player 1', 'Player 2', 'Player 3'] : roster();

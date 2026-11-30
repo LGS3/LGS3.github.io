@@ -107,7 +107,7 @@ function draw() {
   el('verdict').textContent = result ? Scoring.verdict(current(result)) : '';
   el('badge').hidden = !result;
   if (result && image) el('badge').classList.toggle('top', lines[2] > .7*image.height);
-  if (result) { el('badge').firstChild.textContent = Scoring.big(current(result)); el('badge').lastChild.textContent = Scoring.verdict(current(result)) + ' \u00b7 ' + Scoring.distance(current(result), round.heightMM); }
+  if (result) { el('badge').firstChild.textContent = Scoring.big(current(result)); el('badge').lastChild.textContent = (Scoring.side(current(result)) === 'on the line' ? 'on the line' : Scoring.side(current(result)) + ' the lip') + ' · ' + Scoring.verdict(current(result)).split(' · ')[0]; }
   el('resolution').textContent = result ?
     describe(current(result)) + ' · ' + Scoring.confidence(current(result)) + '. ' +
     (reading?.finder === 'word' ? 'The print reader read \u201c' + reading.read + '\u201d (' + reading.view + '); ' + reading.letter + '. ' :

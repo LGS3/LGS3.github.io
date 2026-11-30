@@ -1,0 +1,80 @@
+:root{--ink:#163c31;--paper:#f8f4e7;--rule:#b5aa89;--rust:#8b422d;--field:#e7e5d3}
+*{box-sizing:border-box}
+body{margin:0;background:var(--field);color:var(--ink);font:1rem/1.55 system-ui,sans-serif}
+main{max-width:1060px;margin:auto;padding:0 max(16px,3vw) 32px}
+h1,h2,h3,.mast .imprint,.rules b{font-family:Georgia,serif}
+.mast{display:flex;align-items:center;justify-content:space-between;margin:0;border:0;border-bottom:3px double var(--ink);padding:13px 0;gap:8px}
+.mast .imprint{display:flex;align-items:center;gap:9px;color:var(--ink);font-size:1.2rem;font-weight:bold}.mast .location{font: .84rem/1.25 ui-monospace,monospace;color:var(--ink)}
+.utility{display:flex;align-items:center;justify-content:space-between;padding:5px 0}#phase{color:var(--rust)}button,select,input,.photo{background:var(--paper);color:var(--ink);border:1px solid #9eaa96;border-radius:4px}button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--rust);outline-offset:3px}#sound-toggle{background:transparent;border:0;text-decoration:underline;text-underline-offset:3px}
+.front{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(265px,1fr);align-items:start;gap:20px}.game-card,.round-card,#out,article>section{background:var(--paper);border:1px solid var(--rule);border-radius:4px}
+.game-card{overflow:hidden}.game-card h1{margin:0;padding:26px 24px 18px;text-align:center}.game-card h1 img{display:block;width:min(68%,350px);height:auto;margin:auto}.landscape{display:block;width:100%;aspect-ratio:3.65;object-fit:cover;object-position:50% 72%;border-block:1px solid var(--rule)}
+.rules,.round-card,#out{padding:clamp(18px,2.5vw,30px)}.rules h2,.round-card h2{font-size:clamp(1.7rem,3.8vw,2.45rem);letter-spacing:-.035em;font-weight:normal;margin:0 0 10px}.rules p,.round-card>p{font-size:1rem}
+.steps{list-style:decimal;padding-left:1.5rem;margin-bottom:0}.steps li{padding:.4rem 0 .4rem .2rem;border:0}.steps li::marker{font:italic bold 1rem Georgia;color:var(--rust)}.steps b{font-size:1.13rem}
+.round-card fieldset{padding:0;border:0;margin:20px 0}.round-card legend{margin-bottom:8px;font-weight:650}#players{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.pick[aria-pressed="true"],button.main,.primary,.photo{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+#start,.photo-link{display:block;width:100%;text-align:center}.photo-link{margin:.65rem 0 1.2rem}
+a,summary,small,.guide,footer a{color:var(--ink)}.round-card details{border-top:1px solid var(--rule);padding-top:9px;font-size:1rem}.round-card #bands{width:auto;min-height:0}.round-card label{flex-wrap:wrap}.target-key:before,.foam-key:before{border-top-width:3px;outline:3px solid #17362b;background:#17362b}.target-key:before{border-color:#f7f1d7}.foam-key:before{border-color:#ffbc78}
+#play section{max-width:760px;margin:auto}.stage{border-radius:4px}#out{margin:12px 0}li,#leader li{border-color:var(--rule)}footer{display:flex;gap:16px;flex-wrap:wrap;align-items:center;border-top:3px double var(--ink);padding-top:14px;margin-top:22px}footer span{margin-left:auto;font:.83rem ui-monospace,monospace}.photo-heading{padding:18px 0}.photo-heading h1{font-size:2.8rem;margin:8px 0}.photo-heading+article{gap:14px}
+@media(max-width:720px){.front{display:flex;flex-direction:column;gap:12px}.round-card,.game-card{width:100%}.game-card{display:contents}.game-card h1{padding:8px}.game-card h1 img{width:210px}.landscape{max-height:110px;order:0}.round-card{order:1}.rules{order:2;background:var(--paper);border:1px solid var(--rule)}.round-card fieldset{margin:12px 0}.round-card h2{font-size:1.8rem}.round-card>p{margin:8px 0 12px}.mast .location{max-width:145px;text-align:right}.round-card details{margin:8px 0}.rules p{margin-bottom:8px}footer span{flex-basis:100%;margin:0}}
+.line-legend{display:flex;gap:1.2rem;font-size:.9rem;flex-wrap:wrap;margin:.4rem 0}.line-legend span{font-weight:600}#adjust{border-block:1px solid var(--rule);padding:.65rem 0;margin:.75rem 0}#adjust summary{font-weight:650}#editor{margin-top:1rem}#score{font:600 1.35rem Georgia,serif}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}footer .fine{flex-basis:100%;font-size:.8rem}#in-app{border:1px solid var(--rust);border-radius:4px;padding:10px;background:#fff7e6}#message:not(:empty){border-left:4px solid var(--rust);padding:6px 10px;margin:10px 0}#message:focus,h2:focus{outline:none}#cue-volume{accent-color:var(--ink)}#skip{margin-left:auto}
+.stage{position:relative}#badge{position:absolute;left:10px;top:10px;display:flex;align-items:center;gap:10px;background:rgba(16,40,32,.92);color:#f8f4e7;border:2px solid #f1d694;border-radius:10px;padding:6px 12px;font-family:Georgia,serif}#badge b{font-size:clamp(2.2rem,9vw,3.4rem);line-height:1;color:#f1d694}#badge span{font-size:1rem;max-width:9.5em;line-height:1.2}
+.big-score{margin:.2rem 0 .4rem;font-family:Georgia,serif;color:var(--ink)}.big-score b{font-size:clamp(4rem,18vw,6.5rem);line-height:1}.big-score span{font-size:1.4rem;margin-left:.4rem;color:var(--rust)}#winning{font-size:1.2rem;font-weight:650}
+#leader li{display:grid;grid-template-columns:2rem auto 1fr auto;align-items:center;gap:4px 12px;padding:12px 0}#leader .place{font:bold 1.05rem Georgia,serif;color:var(--rust);text-align:center}#leader .why{font-size:.95rem}#leader .why small,#board small{display:block;font-size:.78rem;color:#4a6056;font-weight:normal}.pts{font:bold 1.9rem/1 Georgia,serif;color:var(--ink);font-variant-numeric:tabular-nums;min-width:2.2ch;text-align:right}
+#board li{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 12px}#board small{grid-column:1/-1}#score{font:bold clamp(2.6rem,11vw,4rem)/1.05 Georgia,serif}#verdict{font-size:1.15rem;font-weight:650;margin:.2rem 0 .5rem}.how-scored{margin:.8rem 0 0;padding-top:.7rem;border-top:1px solid var(--rule)}
+.tabs{display:flex;gap:4px;flex-wrap:wrap}.tabs a{padding:8px 12px;border-radius:999px;text-decoration:none;font-weight:650;font-size:.95rem;min-height:40px;display:inline-flex;align-items:center}.tabs a[aria-current]{background:var(--ink);color:var(--paper)}.tabs a:hover{text-decoration:underline}
+.alt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:.65rem 0 1.2rem}.alt .button,.alt button{display:flex;align-items:center;justify-content:center;min-height:44px;padding:9px 12px;border:1px solid #9eaa96;border-radius:4px;background:var(--paper);color:var(--ink);font-weight:650;text-decoration:none;font:inherit;font-weight:650;cursor:pointer}
+#turns{display:flex;gap:6px;flex-wrap:wrap;list-style:none;padding:0;margin:0 0 10px}#turns li{border:1px solid var(--rule);border-radius:999px;padding:4px 12px;min-width:3rem;text-align:center;font:bold 1rem Georgia,serif;color:#5d6f66;background:transparent}#turns li.done{background:var(--paper);color:var(--ink);border-color:var(--ink)}#turns li.now{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+@media(max-width:520px){.mast{flex-wrap:wrap}.tabs{width:100%;justify-content:space-between}.tabs a{padding:8px 10px}}
+
+/* ---- Banner: masthead, title and the brook engraving as one piece ---- */
+.hero{position:relative;margin:0 calc(-1*max(16px,3vw));padding:8px max(16px,3vw) 168px;text-align:center;overflow:hidden;border-bottom:3px solid var(--ink);border-radius:0 0 26px 26px;
+  background:linear-gradient(180deg,var(--field) 0,rgba(231,229,211,.96) 30%,rgba(231,229,211,.6) 52%,rgba(231,229,211,0) 74%),url(art/brook.webp) 72% 100%/auto 78% no-repeat,var(--field)}
+.hero .mast{border:0;padding:4px 0;text-align:left}
+.hero h1{margin:18px 0 0;padding:0}.hero h1 img{display:block;margin:auto;width:min(74%,400px);height:auto}
+.hero .tag{margin:2px 0 0;font:italic 1.2rem Georgia,serif;color:var(--ink)}
+.hero.slim{padding-bottom:74px;background-size:auto,auto 100%,auto;background-position:0 0,72% 100%,0 0}
+.utility{position:relative;z-index:1;margin:-26px auto 14px;max-width:560px;background:var(--paper);border:2px solid var(--ink);border-radius:999px;padding:6px 8px 6px 18px;box-shadow:0 6px 18px rgba(22,60,49,.18)}
+.hero.slim+.photo-heading,.hero.slim+h1{margin-top:0}
+body[data-view=play] .hero,body[data-view=out] .hero{padding-bottom:8px;background:var(--field);border-radius:0;border-bottom-width:1px}
+body[data-view=play] .hero h1,body[data-view=play] .hero .tag,body[data-view=out] .hero h1,body[data-view=out] .hero .tag{display:none}
+body[data-view=play] .utility,body[data-view=out] .utility{margin-top:10px;box-shadow:none}
+@media(min-width:760px){.hero{background-size:auto,cover,auto;background-position:0 0,50% 100%,0 0;padding-bottom:210px}.hero.slim{padding-bottom:96px;background-size:auto,cover,auto}}
+/* ---- Game feel: rounder cards, a button you want to press ---- */
+.game-card,.round-card,#out,article>section,.rules,.light-figure,.light-controls{border-radius:16px;box-shadow:0 1px 0 var(--rule),0 10px 26px rgba(22,60,49,.09)}
+button,select,input,.photo,.alt .button,.alt button{border-radius:10px}
+button.main,#start{min-height:56px;font-size:1.12rem;border-radius:14px;box-shadow:0 4px 0 #0a231c;transition:transform .08s,box-shadow .08s}
+button.main:active,#start:active{transform:translateY(3px);box-shadow:0 1px 0 #0a231c}
+#players{gap:8px}.pick{min-height:48px;font:bold 1.1rem Georgia,serif;border-radius:12px}
+.stage{border-radius:16px;border:3px solid var(--ink)}.game-card{overflow:visible}
+@media(prefers-reduced-motion:reduce){button.main,#start{transition:none}}
+.hero{display:block}.hero .imprint span{color:var(--ink)}
+.hero .tag{display:inline-block;margin-top:8px;padding:3px 14px;border-radius:999px;background:rgba(248,244,231,.88);border:1px solid var(--rule)}
+.hero.slim{margin-bottom:18px;background:linear-gradient(180deg,var(--field) 0,var(--field) 58%,rgba(231,229,211,.75) 72%,rgba(231,229,211,0) 92%),url(art/brook.webp) 72% 100%/auto 100% no-repeat,var(--field)}
+@media(min-width:760px){.hero.slim{background-size:auto,cover,auto}}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:0;border:2px solid var(--ink);border-radius:14px;overflow:hidden;margin:4px 0 14px}.seg button{border:0;border-radius:0;min-height:46px;font-weight:650;background:var(--paper);color:var(--ink)}.seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}#mode-note{font-size:.95rem}#shoot{flex:1 1 100%}
+
+/* ---- Score in the frame; details below ---- */
+#badge{left:50%;top:auto;bottom:12px;transform:translateX(-50%);flex-direction:column;gap:2px;text-align:center;padding:10px 22px 12px;border-width:3px;border-radius:18px;box-shadow:0 8px 24px rgba(0,0,0,.35);min-width:60%}
+#badge b{font-size:clamp(3.6rem,17vw,5.6rem)}#badge b::after{content:" / 100";font-size:.28em;color:#f8f4e7;font-weight:normal}#badge span{max-width:none;font-size:1.05rem}
+.photo-stage{border-radius:12px;overflow:hidden;background:#102820}.photo-stage canvas{border-radius:0}
+.quiet,.quiet small{font-size:.85rem;color:#4a6056;margin:.35rem 0}
+#leader .why{font-size:.9rem;color:#4a6056}#fine,.more{margin:14px 0;font-size:.85rem;color:#4a6056}#fine ol{margin:6px 0;padding:0}#fine li{display:block;border:0;padding:3px 0}
+#hint{margin:4px 0 10px}#key{font-size:.85rem;margin:10px 0 0}
+#badge.top{top:12px;bottom:auto}#badge{padding:6px 20px 9px;min-width:0}#badge b{font-size:clamp(3rem,14vw,4.6rem)}
+/* The score is a bar along the edge of the picture, so it never hides the G or the lines. */
+#badge,#badge.top{left:0;right:0;bottom:0;top:auto;transform:none;flex-direction:row;justify-content:center;align-items:baseline;gap:14px;border-radius:0;border-width:3px 0 0;padding:8px 14px 10px;min-width:0;box-shadow:none;background:rgba(16,40,32,.94)}
+#badge.top{top:0;bottom:auto;border-width:0 0 3px}
+#badge b{font-size:clamp(2.6rem,12vw,3.6rem)}#badge span{font-size:1.1rem;text-align:left}
+/* On the photo page the score sits under the picture, so it can never cover the G. */
+.photo-stage{display:flex;flex-direction:column}.photo-stage #badge,.photo-stage #badge.top{position:static;order:2;border-width:3px 0 0;flex-wrap:wrap}
+
+/* ---- Read at arm's length, in a dim pub, after a pint: big type, bold lines, plain colour keys ---- */
+.photo-stage #badge{padding:16px 18px;gap:6px 16px}.photo-stage #badge b{font-size:clamp(4.2rem,22vw,6.5rem);line-height:.95}.photo-stage #badge span{font-size:clamp(1.25rem,5.4vw,1.6rem);line-height:1.25;flex-basis:100%}
+#closeup .key{display:flex;gap:10px 22px;flex-wrap:wrap;margin-top:10px;font-size:1.15rem;font-weight:700}
+#closeup .key span{display:flex;align-items:center;gap:10px}
+#closeup .key span::before{content:"";width:46px;height:0;border-top:6px solid #fff;outline:2px solid #17362b;border-radius:2px}
+#closeup .key .dash::before{border-top:6px dashed #e88a1a;outline:0}
+#closeup .key .solid::before{border-top-color:#fff;outline:0;box-shadow:0 0 0 3px #17362b}
+#closeup canvas{border-width:3px}
+.photo{min-height:60px;display:inline-flex;align-items:center;font-size:1.25rem;padding:14px 22px}
+#line-legend:empty{display:none}

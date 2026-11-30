@@ -1,0 +1,20 @@
+// Offline support: the whole game is small, so cache it all and refresh in the background.
+const CACHE = 'split-the-g-playable-v26';
+const SHELL = ['./', 'index.html', 'photo.html', 'previous-round.html',
+  'club.css', 'vision.js', 'scoring.js', 'game.js', 'sound.js', 'photo-reader.js', 'score.js',
+  'manifest.webmanifest',
+  'art/title.webp', 'art/crest.webp', 'art/brook.webp', 'art/example-glass.webp', 'art/icon-192.png', 'art/icon-512.png',
+  'audio/seat.wav', 'audio/tick.wav', 'audio/scored.wav', 'audio/review.wav', 'audio/winner.wav', 'audio/tie.wav'];
+self.addEventListener('install', event => event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL)).then(() => self.skipWaiting())));
+self.addEventListener('activate', event => event.waitUntil(
+  caches.keys().then(keys => Promise.all(keys.filter(key => key !== CACHE).map(key => caches.delete(key)))).then(() => self.clients.claim())));
+self.addEventListener('fetch', event => {
+  const request = event.request;
+  if (request.method !== 'GET' || new URL(request.url).origin !== location.origin) return;
+  event.respondWith(caches.open(CACHE).then(async cache => {
+    const cached = await cache.match(request, {ignoreSearch: true});
+    const fresh = fetch(request).then(response => { if (response.ok) cache.put(request, response.clone()); return response; });
+    if (cached) { fresh.catch(() => {}); return cached; }
+    return fresh;
+  }));
+});

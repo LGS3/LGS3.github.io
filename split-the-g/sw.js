@@ -1,5 +1,5 @@
 // Offline support: the whole game is small, so cache it all and refresh in the background.
-const CACHE = 'split-the-g-playable-v36';
+const CACHE = 'split-the-g-playable-v37';
 const SHELL = ['./', 'index.html', 'photo.html', 'previous-round.html',
   'club.css', 'vision.js', 'scoring.js', 'bracket.js', 'play.js', 'wordmark.js', 'game.js', 'sound.js', 'photo-reader.js', 'score.js',
   'manifest.webmanifest',

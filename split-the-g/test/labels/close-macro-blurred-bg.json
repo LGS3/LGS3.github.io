@@ -1,0 +1,53 @@
+{
+ "photo": "close-macro-blurred-bg.jpg",
+ "size": [739, 415],
+ "noise": 1.5,
+ "by": "claude-draft",
+ "at": "2026-11-29",
+ "note": "Draft marked by eye on a small copy of the photo. To be corrected by the owner on the original.",
+ "tags": {
+  "drink": "stout",
+  "light": "bright",
+  "background": "plain",
+  "framing": "close",
+  "lean": "upright",
+  "print": "white",
+  "glass": "guinness"
+ },
+ "g": {
+  "top": [253, 263],
+  "bottom": [253, 313.5],
+  "bar": [262, 288.5],
+  "left": [232.6, 288],
+  "right": [273, 288]
+ },
+ "rim": [
+  [180, 287.6],
+  [215, 287.4],
+  [280, 287.2],
+  [330, 287.1],
+  [400, 287],
+  [460, 286.6],
+  [500, 286.2],
+  [530, 285.5]
+ ],
+ "print": [
+  [253, 313.5],
+  [290, 313.5],
+  [345, 313.5],
+  [395, 313.5],
+  [435, 313],
+  [470, 313],
+  [500, 312.5]
+ ],
+ "left": [
+  [170, 240],
+  [172.4, 300],
+  [178, 350]
+ ],
+ "right": [
+  [548, 240],
+  [545, 300],
+  [541, 350]
+ ]
+}

@@ -1,0 +1,57 @@
+{
+ "photo": "guinness-search-screenshot.png",
+ "size": [1206, 2622],
+ "noise": 4,
+ "by": "claude-draft",
+ "at": "2026-11-29",
+ "note": "Draft marked by eye on a small copy of the photo. To be corrected by the owner on the original.",
+ "tags": {
+  "drink": "stout",
+  "light": "bright",
+  "background": "plain",
+  "framing": "close",
+  "lean": "upright",
+  "print": "white",
+  "glass": "guinness",
+  "settling": "yes"
+ },
+ "g": {
+  "top": [267, 893],
+  "bottom": [267, 1024],
+  "bar": [285, 965],
+  "left": [217, 960],
+  "right": [317, 960]
+ },
+ "rim": [
+  [83, 870],
+  [147, 900],
+  [213, 920],
+  [347, 935],
+  [480, 940],
+  [613, 941],
+  [747, 937],
+  [880, 927],
+  [980, 910],
+  [1050, 890]
+ ],
+ "print": [
+  [267, 1024],
+  [407, 1030],
+  [470, 1031],
+  [547, 1031],
+  [667, 1030],
+  [767, 1025],
+  [827, 1017],
+  [887, 1008]
+ ],
+ "left": [
+  [83, 870],
+  [107, 1000],
+  [130, 1113]
+ ],
+ "right": [
+  [1050, 890],
+  [1027, 1000],
+  [1003, 1113]
+ ]
+}

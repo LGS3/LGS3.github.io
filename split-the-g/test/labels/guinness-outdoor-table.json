@@ -1,0 +1,60 @@
+{
+ "photo": "guinness-outdoor-table.jpg",
+ "size": [480, 639],
+ "noise": 1,
+ "by": "claude-draft",
+ "at": "2026-11-29",
+ "note": "Draft marked by eye on a small copy of the photo. To be corrected by the owner on the original.",
+ "tags": {
+  "drink": "stout",
+  "light": "bright",
+  "background": "busy",
+  "framing": "whole",
+  "lean": "upright",
+  "print": "white",
+  "glass": "guinness",
+  "view": "from above"
+ },
+ "g": {
+  "top": [219.6, 285.7],
+  "bottom": [219.6, 305.3],
+  "bar": [223, 296],
+  "left": [212, 296],
+  "right": [227.3, 296]
+ },
+ "rim": [
+  [182.7, 254],
+  [190, 261.3],
+  [200, 266.7],
+  [210, 269.6],
+  [230, 272],
+  [250, 272.8],
+  [283.3, 269.3],
+  [300, 265.3],
+  [320, 258.7],
+  [330, 250]
+ ],
+ "print": [
+  [219.3, 305.3],
+  [235.3, 306.7],
+  [254, 306.4],
+  [267.3, 305.3],
+  [281.3, 303],
+  [294, 300],
+  [307.3, 296]
+ ],
+ "left": [
+  [183, 254],
+  [187, 275],
+  [190.5, 296],
+  [194, 317],
+  [197, 337]
+ ],
+ "right": [
+  [332, 249],
+  [329, 270],
+  [326, 292],
+  [323, 315],
+  [320, 337]
+ ]
+}

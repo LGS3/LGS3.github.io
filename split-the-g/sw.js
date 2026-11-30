@@ -1,7 +1,7 @@
 // Offline support: the whole game is small, so cache it all and refresh in the background.
-const CACHE = 'split-the-g-playable-v27';
+const CACHE = 'split-the-g-playable-v28';
 const SHELL = ['./', 'index.html', 'photo.html', 'previous-round.html',
-  'club.css', 'vision.js', 'scoring.js', 'game.js', 'sound.js', 'photo-reader.js', 'score.js',
+  'club.css', 'vision.js', 'scoring.js', 'bracket.js', 'play.js', 'wordmark.js', 'game.js', 'sound.js', 'photo-reader.js', 'score.js',
   'manifest.webmanifest',
   'art/title.webp', 'art/crest.webp', 'art/brook.webp', 'art/example-glass.webp', 'art/icon-192.png', 'art/icon-512.png',
   'audio/seat.wav', 'audio/tick.wav', 'audio/scored.wav', 'audio/review.wav', 'audio/winner.wav', 'audio/tie.wav'];

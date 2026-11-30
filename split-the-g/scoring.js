@@ -14,12 +14,14 @@ const Scoring = (() => {
     return {percent, sigma: Math.hypot(wobble, fit, grain), frames: readings.length, pixel: median(readings.map(r => 100 / (r.px || r.h)))};
   }
   // Two gaps closer than this cannot be told apart by the camera.
-  // How much room there is to miss in, in G-heights: from the lip up to the rim, and from the lip down to the base.
-  const glass = {above: 6.5, below: 9};
-  const room = turn => turn.percent > 0 ? glass.above : glass.below;
-  // The miss as a percentage of that room. 0 is perfect, 100 is the rim or the base.
-  const miss = turn => Math.min(100, Math.abs(turn.percent) / room(turn));
-  const tolerance = (a, b) => Math.max(.5 / glass.below, Math.hypot((a.sigma || 0) / room(a), (b.sigma || 0) / room(b)));
+  // The distance from the lip, the same above and below. Worked out in millimetres inside, shown as a percentage.
+  // The millimetres are approximate: the camera measures the gap against the printed G, taken as glass.g mm tall, and
+  // the glass is taken as glass.tall G-heights from base to rim (measured on a photo of a Guinness pint). They are
+  // never shown. What is shown is that distance as a percentage of the glass's height. 0 is perfect.
+  const glass = {g: 12, tall: 15.5};
+  const away = turn => Math.abs(turn.percent) / 100 * glass.g;           // approximate mm from the lip
+  const miss = turn => 100 * away(turn) / (glass.tall * glass.g);         // the same, as % of the glass
+  const tolerance = (a, b) => Math.max(.5, Math.hypot(a.sigma || 0, b.sigma || 0)) / glass.tall;
   // Smallest miss first. Everyone the camera cannot separate from the best shares first place.
   function rank(turns) {
     const sorted = turns.slice().sort((a, b) => scored(a) && scored(b) ? miss(a) - miss(b) : scored(b) - scored(a));
@@ -46,10 +48,10 @@ const Scoring = (() => {
   const points = turn => scored(turn) ? Math.max(0, Math.round(100 - 2*Math.max(0, Math.abs(turn.percent) - band(turn)))) : null;
   function verdict(turn) {
     if (!scored(turn)) return 'No reading';
-    const score = 100 - miss(turn), gap = Math.abs(turn.percent), way = turn.percent > 0 ? 'high' : 'low';
-    const grade = score >= 99.5 ? 'Perfect split' : score >= 98.5 ? 'Great split' : score >= 97 ? 'Good split' : score >= 90 ? 'Wide split' : score >= 1 ? 'Barely split' : 'Missed the glass';
+    const score = points(turn), gap = Math.abs(turn.percent), way = turn.percent > 0 ? 'high' : 'low';
+    const grade = score >= 95 ? 'Perfect split' : score >= 85 ? 'Great split' : score >= 70 ? 'Good split' : score >= 40 ? 'Wide split' : score >= 1 ? 'Barely split' : 'Missed the G';
     if (gap <= Math.max(DEAD_ON, band(turn))) return grade + ' · on the line';
-    return grade + ' · ' + (score >= 97 ? 'a touch ' + way : 'too ' + way);
+    return grade + ' · ' + (score >= 70 ? 'a touch ' + way : 'too ' + way);
   }
   // The second score: how far the foam's edge is from the lip in real millimetres. Unlike the points it never
   // runs out, so two bad splits can still be told apart. A Guinness pint's G is about 12 mm tall; a measured
@@ -63,12 +65,9 @@ const Scoring = (() => {
     return (known ? '' : 'about ') + size + (mm < .05 ? ' from' : ' ' + way) + ' the lip';
   }
   const mm = (turn, heightMM) => scored(turn) ? Math.abs(turn.percent) / 100 * (heightMM > 0 ? heightMM : USUAL_G_MM) : null;
-  // The score the players see. 100% is the foam line exactly on the top of the G's lip. A miss is counted against the room
-  // there was to miss in: from the lip up to the rim for a line that is too high, from the lip down to the base for one
-  // that is too low. So 0% means the line is at the rim or at the base. The room is given in G-heights; the starting
-  // values were measured on a photo of a Guinness pint and can be changed in the options.
-  const big = turn => { if (!scored(turn)) return '–'; const v = Math.max(0, 100 - miss(turn)); return v >= 99.95 ? '100' : v.toFixed(1); };
-  const side = turn => !scored(turn) ? '' : turn.pixel && Math.abs(turn.percent) <= .5*turn.pixel || big(turn) === '100' ? 'on the line' : turn.percent > 0 ? 'above' : 'below';
+  // The score the players see: that percentage, smallest wins. Two decimal places under 1%.
+  const big = turn => { if (!scored(turn)) return '–'; const v = miss(turn); return v < 1 ? v.toFixed(2) : v < 10 ? v.toFixed(1) : v.toFixed(0); };
+  const side = turn => !scored(turn) ? '' : turn.pixel && Math.abs(turn.percent) <= .5*turn.pixel || big(turn) === '0.00' ? 'on the line' : turn.percent > 0 ? 'above' : 'below';
   return {glass, miss, mm, big, side, median, combine, tolerance, rank, confidence, describe, scored, points, verdict, distance, USUAL_G_MM};
 })();
 if (typeof module !== 'undefined') module.exports = Scoring;

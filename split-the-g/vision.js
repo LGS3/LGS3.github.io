@@ -897,19 +897,32 @@ const Vision = (() => {
         for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) { const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= gw2 || ny >= gh2) continue; const q = ny*gw2 + nx; if (mask[q] && !seen[q]) { seen[q] = 1; stack.push(q); } } }
       for (let y = 0; y < gh2; y++) if (rowCount[y] > .06*gw2) { const top = y + ya; if (top < foamRough - .12*h && Math.abs(top - T) < .3*h && gBot - top >= .92*(gBot - T)) { gTop = top; traced = true; } break; } }   // a trace that stops well short has lost the faint top strokes, and is not used
     const gH = gBot - gTop;
-    // The foam at the lip: a fit through the clean columns nearest it.
-    let near = edges.slice().sort((p, q) => Math.abs(p.x - lipX) - Math.abs(q.x - lipX)).slice(0, Math.max(4, Math.min(edges.length, 10)));
-    const close = near.filter(p => Math.abs(p.x - lipX) < 1.6*h); if (close.length >= 3) near = close;
-    const fitAt = key => { const deg = near.length < 6 ? 1 : 2, m = deg + 1, A = Array.from({length: m}, () => new Float64Array(m + 1));
-      for (const p of near) { const t = (p.x - lipX) / h, pow = [1, t, t*t]; for (let a = 0; a < m; a++) { for (let b = 0; b < m; b++) A[a][b] += pow[a]*pow[b]; A[a][m] += pow[a]*p[key]; } }
-      for (let c = 0; c < m; c++) { let pv = c; for (let r2 = c + 1; r2 < m; r2++) if (Math.abs(A[r2][c]) > Math.abs(A[pv][c])) pv = r2; [A[c], A[pv]] = [A[pv], A[c]]; if (Math.abs(A[c][c]) < 1e-12) return near.reduce((s, p) => s + p[key], 0) / near.length;
-        for (let r2 = 0; r2 < m; r2++) if (r2 !== c) { const f = A[r2][c] / A[c][c]; for (let k2 = c; k2 <= m; k2++) A[r2][k2] -= f*A[c][k2]; } }
-      return A[0][m] / A[0][0]; };
-    const f50 = fitAt('half'), f30 = fitAt('foot'), back = v => y0 + v / U;
+    // The foam at the lip. A real foam edge is one smooth line across the glass, so one smooth curve is fitted through every
+    // clean column near the G. Columns that sit well off that curve (lip ink taken for foam, a bubble, glare) are left out,
+    // so a few bad columns beside the lip cannot pull the reading. The same curve is what gets drawn.
+    const byLip = (p, q) => Math.abs(p.x - lipX) - Math.abs(q.x - lipX), span = edges.filter(p => Math.abs(p.x - lipX) < 1.6*h);
+    const pts = span.length >= 4 ? span : edges.slice().sort(byLip).slice(0, Math.max(4, Math.min(edges.length, 10)));
+    const smoothFit = key => { const xs = pts.map(p => (p.x - lipX) / h), ys = pts.map(p => p[key]), slopes = [];
+      for (let i = 0; i < xs.length; i++) for (let j = i + 1; j < xs.length; j++) if (Math.abs(xs[j] - xs[i]) > .05) slopes.push((ys[j] - ys[i]) / (xs[j] - xs[i]));
+      // start from the middle slope of every pair of columns, which a minority of bad columns cannot move
+      let c1 = slopes.length ? med(slopes) : 0, c0 = med(ys.map((y, i) => y - c1*xs[i])), c2 = 0, keep = xs.map(() => true);
+      for (let pass = 0; pass < 3; pass++) { const r = ys.map((y, i) => y - (c0 + c1*xs[i] + c2*xs[i]*xs[i])), scale = Math.max(1.4826*med(r.map(Math.abs)), .008*h);
+        keep = r.map(v => Math.abs(v) <= 2.5*scale); const idx = []; keep.forEach((k, i) => { if (k) idx.push(i); }); if (idx.length < 3) break;
+        // a gentle bend is allowed only when there are plenty of columns on both sides of the lip to pin it down
+        const deg = idx.length >= 8 && idx.some(i => xs[i] < -.15) && idx.some(i => xs[i] > .15) ? 2 : 1, m = deg + 1, A = Array.from({length: m}, () => new Float64Array(m + 1));
+        for (const i of idx) { const pow = [1, xs[i], xs[i]*xs[i]]; for (let a2 = 0; a2 < m; a2++) { for (let b2 = 0; b2 < m; b2++) A[a2][b2] += pow[a2]*pow[b2]; A[a2][m] += pow[a2]*ys[i]; } }
+        let solved = true; for (let c = 0; c < m && solved; c++) { let pv = c; for (let r2 = c + 1; r2 < m; r2++) if (Math.abs(A[r2][c]) > Math.abs(A[pv][c])) pv = r2; [A[c], A[pv]] = [A[pv], A[c]]; if (Math.abs(A[c][c]) < 1e-12) { solved = false; break; }
+          for (let r2 = 0; r2 < m; r2++) if (r2 !== c) { const f = A[r2][c] / A[c][c]; for (let k2 = c; k2 <= m; k2++) A[r2][k2] -= f*A[c][k2]; } }
+        if (!solved) break; c0 = A[0][m] / A[0][0]; c1 = A[1][m] / A[1][1]; c2 = deg === 2 ? A[2][m] / A[2][2] : 0; }
+      return {at: c0, curve: x => { const t = (x - lipX) / h; return c0 + c1*t + c2*t*t; }, keep}; };
+    const fit30 = smoothFit('foot'), fit50 = smoothFit('half'), near = pts.filter((p, i) => fit30.keep[i]).length >= 3 ? pts.filter((p, i) => fit30.keep[i]) : pts;
+    const xLow = Math.min(...near.map(p => p.x), lipX - .3*h), xHigh = Math.max(...near.map(p => p.x), lipX + .3*h), drawn = [];
+    for (let i = 0; i <= 24; i++) { const x = xLow + (xHigh - xLow)*i / 24; drawn.push([x, fit30.curve(x)]); }
+    const f50 = fit50.at, f30 = fit30.at, back = v => y0 + v / U;
     return {ok: true, how, whole: under !== null, separable, both: near.some(p => p.x < lipX) && near.some(p => p.x > lipX), columns: edges.length,
             gap30: (lipTop - f30) / gH*100, gap50: (lipTop - f50) / gH*100, fade: med(near.map(p => p.width)) / gH*100,
             lip: back(lipTop), lipMid: back(lipMid), lipX: x0 + lipX / U, foam: back(f30), foamHalf: back(f50), top: back(gTop), traced, bottom: back(gBot), thick: thick / U,
-            edge: edges.map(e => [x0 + e.x / U, back(e.foot)]), stem: [x0 + stem[0] / U, x0 + (stem[1] + 1) / U]};
+            edge: drawn.map(d => [x0 + d[0] / U, back(d[1])]), columnsUsed: near.length, raw: edges.map(e => [x0 + e.x / U, back(e.foot)]), stem: [x0 + stem[0] / U, x0 + (stem[1] + 1) / U]};
   }
 
   // ---- The glass first ---------------------------------------------------------------------------

@@ -1,5 +1,5 @@
 // Offline support: the whole game is small, so cache it all and refresh in the background.
-const CACHE = 'split-the-g-playable-v26';
+const CACHE = 'split-the-g-playable-v27';
 const SHELL = ['./', 'index.html', 'photo.html', 'previous-round.html',
   'club.css', 'vision.js', 'scoring.js', 'game.js', 'sound.js', 'photo-reader.js', 'score.js',
   'manifest.webmanifest',
@@ -11,10 +11,9 @@ self.addEventListener('activate', event => event.waitUntil(
 self.addEventListener('fetch', event => {
   const request = event.request;
   if (request.method !== 'GET' || new URL(request.url).origin !== location.origin) return;
+  // Fresh from the network whenever there is one, so a new version shows at once; the saved copy is for when there is no signal.
   event.respondWith(caches.open(CACHE).then(async cache => {
-    const cached = await cache.match(request, {ignoreSearch: true});
-    const fresh = fetch(request).then(response => { if (response.ok) cache.put(request, response.clone()); return response; });
-    if (cached) { fresh.catch(() => {}); return cached; }
-    return fresh;
+    try { const response = await fetch(request); if (response.ok) cache.put(request, response.clone()); return response; }
+    catch (error) { const cached = await cache.match(request, {ignoreSearch: true}); if (cached) return cached; throw error; }
   }));
 });

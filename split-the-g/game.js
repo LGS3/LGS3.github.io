@@ -102,7 +102,7 @@ function fixes() {
 }
 function configure() {
   request++; job++; busy = false; sounds.stop(); talker.stop(); stopFeed(); state = 'setup'; show('setup'); document.body.classList.remove('turned');
-  $('leader').replaceChildren(); $('fine').hidden = true; $('message').textContent = ''; $('phase').textContent = 'Round setup'; $('start').disabled = false; $('skip').hidden = true; $('shoot').hidden = true; $('ticks').hidden = true; fixes(); offerResume();
+  $('leader').replaceChildren(); $('fine').hidden = true; $('draw').hidden = true; $('manual').hidden = true; $('byhand').hidden = true; $('message').textContent = ''; $('phase').textContent = 'Round setup'; $('start').disabled = false; $('skip').hidden = true; $('shoot').hidden = true; $('ticks').hidden = true; fixes(); offerResume();
 }
 function persist() {
   if (demo || !game) return;
@@ -307,7 +307,24 @@ function row(place, name, why, pts, extra) {
   return li;
 }
 const pts = g => g && Scoring.scored(g) ? Scoring.big(g) : '–', mmOf = g => pts(g);
+// The whole draw as a picture: one column per round, the match being played outlined.
+function drawBracket() {
+  $('draw').hidden = st.format !== 'knockout'; if (st.format !== 'knockout') return;
+  const t = st.bracket, done = Object.fromEntries(st.results.map(r => [r.id, r]));
+  const from = src => 'seed' in src ? '' : ('w' in src ? 'Winner of ' : 'Loser of ') + t.byId[src.w || src.l].name;
+  const line = (m, src, glass) => { const name = Bracket.who(t, src), span = document.createElement('span'), a = document.createElement('i'), b = document.createElement('b'); a.style.fontStyle = 'normal';
+    a.textContent = name === null ? 'Free pass' : name === undefined ? from(src) : name; b.textContent = glass ? pts(glass) : '';
+    span.className = name == null ? 'wait' : m.done ? (m.winner === name ? 'won' : 'out') : ''; span.append(a, b); return span; };
+  const box = m => { const d = document.createElement('div'), r = done[m.id]; d.className = 'tie' + (st.match && st.match.id === m.id ? ' now' : ''); d.append(line(m, m.a, r && r.glassA), line(m, m.b, r && r.glassB)); return d; };
+  const side = (title, key) => { const ms = t.matches.filter(m => m.side === key); if (!ms.length) return [];
+    const h = document.createElement('h3'), row = document.createElement('div'); h.textContent = title; row.className = 'rounds';
+    for (const r of [...new Set(ms.map(m => m.round))].sort((a, b) => a - b)) { const col = document.createElement('div'), label = document.createElement('small'), these = ms.filter(m => m.round === r).sort((a, b) => a.id.localeCompare(b.id, undefined, {numeric: true}));
+      label.textContent = these[0].name.replace(/( ·)? \d+$/, ''); col.append(label, ...these.map(box)); row.append(col); }
+    return [h, row]; };
+  $('draw-body').replaceChildren(...side(t.second ? 'Main draw' : 'Knockout', 'W'), ...side('Second chance', 'L'), ...side('Final', 'F'));
+}
 function list() {
+  drawBracket();
   if (st.format === 'knockout') {
     const rows = st.results.slice().reverse().map(r => row('✓', r.name, r.walkover ? r.winner + ' goes through · walkover' : r.winner + ' beat ' + (r.winner === r.a ? r.b : r.a), r.walkover ? '' : pts(r.winner === r.a ? r.glassA : r.glassB),
       r.walkover ? '' : r.a + ' ' + mmOf(r.glassA) + ' · ' + r.b + ' ' + mmOf(r.glassB) + (r.ties ? ' · after ' + r.ties + ' tie' + (r.ties > 1 ? 's' : '') : '')));
@@ -323,7 +340,7 @@ function list() {
 }
 // Put one glass into the game, then say what it means.
 function record(turn, now) {
-  fails = 0; $('skip').hidden = true;
+  fails = 0; $('skip').hidden = true; $('byhand').hidden = true; byHand = null;
   // A glass that reads the same as the one before might be the same glass put back. Two good splits also look alike,
   // so it is scored for the player whose turn it is, and the players are told how to put it right.
   const twin = replaceLast && lastGlass ? ' Reads the same as ' + lastGlass.player + '’s glass. If it is the same glass, tap Undo.' : ''; replaceLast = false;
@@ -405,7 +422,7 @@ function aim() {
 function troubleHand(reason) {
   sounds.play('review'); fails++; $('skip').hidden = fails < 2;
   const [head, tip] = TROUBLE[reason] || TROUBLE['no-foam-edge'];
-  aim(); say(head + ' · Try again', st.current + ' keeps this turn. ' + tip.replace(/,? ?then reseat (it|the glass)\.?/, '.'), head + '. Try again.');
+  aim(); $('byhand').hidden = !byHand; say(head + ' · Try again', st.current + ' keeps this turn. ' + tip.replace(/,? ?then reseat (it|the glass)\.?/, '.'), head + '. Try again.');
 }
 async function shoot() {
   if (state === 'shown') { aim(); return; }
@@ -419,6 +436,7 @@ async function shoot() {
     const shot = grab(0, 0, W, H, 1440*1080), lo = (region(camera, 0, 0, W, H, W, H), camera.getImageData(0, 0, W, H));
     let look; try { look = await readShot(shot); } catch (error) { console.warn('Reading failed', error); look = {word: false, reason: 'no-word'}; }
     if (request !== id || state !== 'reading') return;
+    if (look.g) byHand = {shot, g: look.g};
     if (look.percent == null) { reasons.push(look.reason); if (!look.word && n === 0) break; continue; }
     good.push(asReading(look, lo));
   }
@@ -486,8 +504,36 @@ function unreadable(now, reason) {
   enter('lift', now);
   const [head, tip] = TROUBLE[reason] || TROUBLE['no-foam-edge'];
   say(head + ' · Lift and put it back', st.current + ' keeps this turn. ' + tip, head + '. Lift and put it back.');
-  $('skip').hidden = fails < 2; fixes();
+  $('skip').hidden = fails < 2; $('byhand').hidden = !byHand; fixes();
 }
+// ---- Set the two lines by hand, on the sharpest picture of a glass the camera could not read ----
+let byHand = null, hands = null;
+function paintHand() {
+  const {shot, lip, foam} = hands; screen.width = shot.w; screen.height = shot.h;
+  display.putImageData(new ImageData(new Uint8ClampedArray(shot.data), shot.w, shot.h), 0, 0);
+  const rule = (y, color, dash) => { display.setLineDash(dash); display.beginPath(); display.moveTo(0, y); display.lineTo(shot.w, y); display.lineWidth = Math.max(4, shot.h / 110); display.strokeStyle = '#17362b'; display.stroke(); display.lineWidth = Math.max(2, shot.h / 220); display.strokeStyle = color; display.stroke(); };
+  rule(lip, '#ffffff', []); rule(foam, '#ffa238', [shot.w / 30, shot.w / 50]);
+}
+function openHand() {
+  if (!byHand || !['lift', 'aim', 'wait'].includes(state)) return;
+  const {shot, g} = byHand, gh = (g.b - g.t)*shot.k, lip = (g.t + .5*(g.b - g.t) - shot.y)*shot.k;
+  hands = {shot, gh, lip, foam: lip - .4*gh, pick: 'lip', back: state}; job++; busy = false;
+  enter('manual', performance.now()); keepScoreFrame = true; $('badge').hidden = true; $('key').hidden = false; $('manual').hidden = false; $('skip').hidden = true; $('byhand').hidden = true; $('shoot').hidden = true;
+  say(st.current + ' · Set the lines by hand', 'White line: the top of the G’s lip. Orange line: the bottom of the foam.'); paintHand(); fixes();
+}
+function closeHand() { $('manual').hidden = true; $('shoot').hidden = !hand(); keepScoreFrame = false; $('key').hidden = true; }
+function pickHand(which) { hands.pick = which; $('m-lip').setAttribute('aria-pressed', which === 'lip'); $('m-foam').setAttribute('aria-pressed', which === 'foam'); }
+$('byhand').onclick = openHand;
+$('m-lip').onclick = () => pickHand('lip'); $('m-foam').onclick = () => pickHand('foam');
+$('m-up').onclick = () => { hands[hands.pick] -= .01*hands.gh; paintHand(); }; $('m-down').onclick = () => { hands[hands.pick] += .01*hands.gh; paintHand(); };
+const moveHand = e => { if (state !== 'manual' || !hands || !(e.buttons || e.type === 'pointerdown')) return; e.preventDefault();
+  const r = screen.getBoundingClientRect(), lift = e.pointerType === 'mouse' ? 0 : 40, turned = document.body.classList.contains('turned');
+  const y = turned ? r.bottom - e.clientY - lift : e.clientY - r.top - lift; hands[hands.pick] = Math.max(0, Math.min(hands.shot.h - 1, y / r.height * hands.shot.h)); paintHand(); };
+screen.addEventListener('pointerdown', moveHand); screen.addEventListener('pointermove', moveHand); screen.style.touchAction = 'none';
+$('m-cancel').onclick = () => { const back = hands.back; closeHand(); hands = null; if (hand()) aim(); else { enter('lift', performance.now()); say(st.current + ' · Lift and put it back', 'Or skip this turn.'); $('skip').hidden = false; $('byhand').hidden = false; } fixes(); };
+$('m-use').onclick = () => { const {lip, foam, gh} = hands, photo = screen.toDataURL('image/jpeg', .84); $('manual').hidden = true; $('shoot').hidden = !hand(); hands = null; byHand = null;
+  record({percent: (lip - foam)*100/gh, sigma: 2, pixel: 100/gh, frames: 1, manual: true, photo}, performance.now()); };
+
 // Score the glass from the sharpest pictures kept during the count.
 async function score(now) {
   enter('score', now); busy = true; const mine = job, began = performance.now(), good = [], reasons = [];
@@ -501,6 +547,7 @@ async function score(now) {
     }
   } finally { if (mine === job) busy = false; }
   const at = performance.now();
+  if (keep.kept[0]) byHand = {shot: keep.kept[0].shot, g: ref.g};
   if (!good.length) return unreadable(at, reasons[0] || 'no-foam-edge');
   const result = Scoring.combine(good);
   if (result.sigma > 6) return unreadable(at, 'unsteady');
@@ -526,7 +573,7 @@ function tick() {
   if (stalled) { stalled = false; say('Camera is back', 'Carry on.'); }
   lastFrameAt = now;
   if (state === 'aim') { render(null, null); return; }
-  if (state === 'reading' || state === 'shown') return;
+  if (state === 'reading' || state === 'shown' || state === 'manual') return;
   const f = Vision.gray(raw.data);
   if (!anchor || Vision.difference(anchor, f) > 5) { anchor = f; anchorAt = now; }
   const stillFor = now - anchorAt, changed = empty ? Vision.difference(empty, f) : 0;
@@ -593,7 +640,7 @@ $('stop').onclick = () => {
 $('shoot').onclick = shoot;
 // After Undo, a wrong player or someone leaving: stop anything in flight, work the game out again, and carry on from there.
 function resume() {
-  job++; busy = false; st = game.state(); lastGlass = null; last = null; replaceLast = false; fails = 0; persist(); list(); $('takers').hidden = true; $('skip').hidden = true;
+  job++; busy = false; st = game.state(); lastGlass = null; last = null; replaceLast = false; fails = 0; persist(); list(); $('takers').hidden = true; $('skip').hidden = true; $('manual').hidden = true; $('byhand').hidden = true; hands = null; byHand = null; $('shoot').hidden = !hand();
   const now = performance.now(); if (st.done) return finish(now);
   if (hand()) aim(); else { enter('lift', now); keepScoreFrame = false; $('badge').hidden = true; $('key').hidden = true; say('Next: ' + st.current, 'Clear the holder to carry on.'); }
   fixes();

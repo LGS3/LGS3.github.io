@@ -11,7 +11,7 @@ const Scoring = (() => {
     const wobble = 1.4826 * median(readings.map(r => Math.abs(r.percent - percent)));
     const fit = median(readings.map(r => r.sigmaPx * 100 / r.h));
     const grain = median(readings.map(r => 30 / r.h)); // about 0.3 px for the bar and line together
-    return {percent, sigma: Math.hypot(wobble, fit, grain), frames: readings.length};
+    return {percent, sigma: Math.hypot(wobble, fit, grain), frames: readings.length, pixel: median(readings.map(r => 100 / (r.px || r.h)))};
   }
   // Two gaps closer than this cannot be told apart by the camera.
   const tolerance = (a, b) => Math.max(.5, Math.hypot(a.sigma || 0, b.sigma || 0));
@@ -34,12 +34,16 @@ const Scoring = (() => {
   // Only a line within half a percent of the lip's middle is a full 100. Beyond that, two points are lost
   // for each further 1% of the G's height, so a near-perfect split reads 97 to 99 and not a flat 100.
   const ON_BAR = .5, DEAD_ON = 1;
-  const points = turn => scored(turn) ? Math.max(0, Math.round(100 - 2*Math.max(0, Math.abs(turn.percent) - ON_BAR))) : null;
+  // A photo cannot show a gap finer than about half of one of its own pixels. turn.pixel is how much of the G one photo pixel
+  // spans, in %. A gap inside that half pixel is not a miss the photo can prove, so it costs nothing. On a sharp close picture
+  // this changes nothing; on a small picture, where one pixel is several percent of the G, it stops false precision.
+  const band = turn => Math.max(ON_BAR, .5*(turn.pixel || 0));
+  const points = turn => scored(turn) ? Math.max(0, Math.round(100 - 2*Math.max(0, Math.abs(turn.percent) - band(turn)))) : null;
   function verdict(turn) {
     if (!scored(turn)) return 'No reading';
     const score = points(turn), gap = Math.abs(turn.percent), way = turn.percent > 0 ? 'high' : 'low';
     const grade = score >= 95 ? 'Perfect split' : score >= 85 ? 'Great split' : score >= 70 ? 'Good split' : score >= 40 ? 'Wide split' : score >= 1 ? 'Barely split' : 'Missed the G';
-    if (gap <= DEAD_ON) return grade + ' · dead on the bar';
+    if (gap <= Math.max(DEAD_ON, band(turn))) return grade + ' · on the line';
     return grade + ' · ' + (score >= 70 ? 'a touch ' + way : 'too ' + way);
   }
   // The second score: how far the foam's edge is from the lip in real millimetres. Unlike the points it never
@@ -48,6 +52,7 @@ const Scoring = (() => {
   const USUAL_G_MM = 12;
   function distance(turn, heightMM) {
     if (!scored(turn)) return '';
+    if (turn.pixel && Math.abs(turn.percent) <= .5*turn.pixel) return 'as close as this photo can show';
     const known = heightMM > 0, mm = Math.abs(turn.percent) / 100 * (known ? heightMM : USUAL_G_MM), way = turn.percent > 0 ? 'above' : 'below';
     const size = mm >= 10 ? (mm / 10).toFixed(1) + ' cm' : mm.toFixed(1) + ' mm';
     return (known ? '' : 'about ') + size + (mm < .05 ? ' from' : ' ' + way) + ' the lip';

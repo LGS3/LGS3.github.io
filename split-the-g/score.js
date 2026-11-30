@@ -56,7 +56,8 @@ function board() {
 // The G's line is the top edge of the lip's ink. It is drawn level, as one short line across the lip itself.
 function lipLine() {
   const lx = reading.barX ?? (reading.box.l + reading.box.r) / 2, half = .26*(reading.box.r - reading.box.l);
-  return {xa: lx - half, ya: lines[2], xb: lx + half, yb: lines[2]};
+  const lean = (reading.lipSlope || 0)*half; // the lip runs along the print, which leans the same way as the foam's edge
+  return {xa: lx - half, ya: lines[2] - lean, xb: lx + half, yb: lines[2] + lean};
 }
 function closeUp() {
   const figure = el('closeup'), h = lines.length === 4 ? lines[1] - lines[0] : 0;
@@ -118,7 +119,7 @@ function draw() {
 // A score with its spread, from the current reading.
 function current(result) {
   const height = lines[1] - lines[0];
-  return {percent: result.percent, sigma: Math.hypot((reading?.sigma ?? 0) * 100 / height, .3 * result.pixelPercent / readingScale), estimated: reading?.measured === false || reading?.barSeen === false};
+  return {percent: result.percent, pixel: 100 / height, sigma: Math.hypot((reading?.sigma ?? 0) * 100 / height, .3 * result.pixelPercent / readingScale), estimated: reading?.measured === false || reading?.barSeen === false};
 }
 function explainPhotoFailure(reason) {
   switch (reason) {

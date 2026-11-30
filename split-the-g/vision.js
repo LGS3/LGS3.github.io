@@ -857,46 +857,11 @@ const Vision = (() => {
     if (edges.length < 3) { out.why = 'foam edge seen in too few clean columns'; return out; }
     // The G's own layout below its lip: left stroke, hollow, stem.
     const bandA = T + int(.66*h), bandB = T + int(.86*h), runs = []; let prev = null;
-    for (let x = L - 2; x < Math.min(pw, R + int(.3*h)); x++) { const on = frac(x, x + 1, bandA, bandB, pale) > .5; if (prev !== null && on === prev) runs[runs.length - 1][1] = x; else runs.push([x, x, on]); prev = on; }
+    for (let x = L - 2; x < Math.min(pw, R + int(.45*h)); x++) { const on = frac(x, x + 1, bandA, bandB, pale) > .5; if (prev !== null && on === prev) runs[runs.length - 1][1] = x; else runs.push([x, x, on]); prev = on; }
     let at = -1; for (let k = 1; k + 1 < runs.length; k++) if (!runs[k][2] && runs[k - 1][2] && runs[k + 1][2] && runs[k][1] < R && (at < 0 || runs[k][1] - runs[k][0] > runs[at][1] - runs[at][0])) at = k;
     if (at < 0) { out.why = 'no stroke, hollow, stem layout'; return out; }
     const hollow = runs[at], stem = runs[at + 1], stw = stem[1] - stem[0] + 1, sx0 = stem[0] + int(.25*stw), sx1 = stem[1] - int(.25*stw) + 1;
-    const stemInk = y => frac(sx0, sx1, y, y + 1, i => pale(i) && (!separable || inky(i) > .5)) > .5, yb = T + int(.76*h); let yy = yb;
-    while (yy > 2 && stemInk(yy - 1)) yy--;
-    let lipTop = yy; const aboveDark = frac(sx0, sx1, Math.max(0, yy - int(.03*h) - 1), yy, () => true) > 0 && (() => { let a = 0, n = 0; for (let y = Math.max(0, yy - int(.03*h) - 1); y < yy; y++) for (let x = sx0; x < sx1; x++) { a += V[y*pw + x]; n++; } return n ? a / n < mid : false; })();
-    const how = aboveDark ? 'dark above' : separable ? 'by colour' : 'not seen';
-    if (how === 'not seen' || !(lipTop > T + .2*h && lipTop < T + .8*h)) { out.why = 'lip not seen'; return out; }
-    // Sharpen the lip's top by fitting the step along the stem itself.
-    { const a = int(Math.max(0, lipTop - .12*h)), bb = int(Math.min(ph, lipTop + .12*h)), n = bb - a, pr = new Float32Array(n);
-      for (let y = a; y < bb; y++) { let s = 0; for (let x = sx0; x < sx1; x++) s += how === 'dark above' ? V[y*pw + x] : inky(y*pw + x); pr[y - a] = s / (sx1 - sx0); }
-      if (how !== 'dark above') { const lo = pct(pr, 10), hi = pct(pr, 90); for (let i = 0; i < n; i++) pr[i] = (pr[i] - lo) / Math.max(hi - lo, 1e-6)*100; }
-      const rev = Float32Array.from(pr).reverse(), f = fitEdge(rev, bb - lipTop); if (f) lipTop = bb - f.half; }
-    // The lip's underside: columns just left of the stem where ink hangs over the dark hollow.
-    const unders = [];
-    for (let xx = Math.max(hollow[0] + int((hollow[1] - hollow[0]) / 2), stem[0] - int(.9*stw)); xx < stem[0]; xx++) { let y2 = yb; if (pale(y2*pw + xx)) continue;
-      while (y2 > 2 && !pale((y2 - 1)*pw + xx)) y2--; if (y2 > lipTop + .015*h && y2 < lipTop + .2*h) unders.push(y2); }
-    const under = unders.length >= Math.max(2, int(.02*h)) ? med(unders) : null, thick = under !== null ? under - lipTop : .06*h, lipMid = lipTop + thick / 2, lipX = (stem[0] + stem[1]) / 2;
-    // The G's bottom from its own ink.
-    let gBot = B; for (let y = Math.min(ph - 1, int(B + .2*h)); y > T + int(.5*h); y--) if (frac(Math.max(0, L - int(.1*w)), Math.min(pw, R + int(.1*w)), y, y + 1, pale) > .06) { gBot = y; break; }
-    // The G's top: mask the whole letter, including the part over foam. Print over foam can be too faint for one cut-off across the
-    // picture, yet it still stands apart from the foam right round it. So each pixel is compared with the average warmth and
-    // brightness of its own neighbourhood, and the letter is grown as one connected shape from its certain ink below the foam.
-    let gTop = T, traced = false;
-    { const foamRough = edges.slice().sort((p, q) => Math.abs(p.x - lipX) - Math.abs(q.x - lipX))[0].half, xa = Math.max(0, L - int(.12*w)), xb = Math.min(pw, R + int(.12*w)), ya = Math.max(0, int(T - .35*h)), yb2 = Math.min(ph, int(gBot + 2));
-      const rad = Math.max(2, int(.27*h)), W1 = pw + 1, IW = new Float64Array(W1*(ph + 1)), IV = new Float64Array(W1*(ph + 1));
-      for (let y = 0; y < ph; y++) { let rw = 0, rv = 0; for (let x = 0; x < pw; x++) { const i = y*pw + x; rw += warmAt(i); rv += V[i]; IW[(y + 1)*W1 + x + 1] = IW[y*W1 + x + 1] + rw; IV[(y + 1)*W1 + x + 1] = IV[y*W1 + x + 1] + rv; } }
-      const mean = (I, x, y) => { const a = Math.max(0, x - rad), b = Math.min(pw, x + rad + 1), c = Math.max(0, y - rad), d = Math.min(ph, y + rad + 1); return (I[d*W1 + b] - I[c*W1 + b] - I[d*W1 + a] + I[c*W1 + a]) / ((b - a)*(d - c)); };
-      const dws = [], dvs = []; for (let y = fa; y < fb; y += 2) for (let x = cl0; x < cl1; x += 2) { const i = y*pw + x; dws.push(mean(IW, x, y) - warmAt(i)); dvs.push(Math.abs(V[i] - mean(IV, x, y))); }
-      const nw = mad(dws, med(dws)) + 1e-4, nv = mad(dvs, med(dvs)) + .5, tw = Math.max(4*nw, .18*Math.max(far, .05)), tv = Math.max(5*nv, 14);
-      const gw2 = xb - xa, gh2 = yb2 - ya, mask = new Uint8Array(gw2*gh2);
-      for (let y = ya; y < yb2; y++) for (let x = xa; x < xb; x++) { const i = y*pw + x; if (!pale(i)) continue;
-        if (y > foamRough + .03*h || isInk(i) || mean(IW, x, y) - warmAt(i) > tw || Math.abs(V[i] - mean(IV, x, y)) > tv) mask[(y - ya)*gw2 + (x - xa)] = 1; }
-      const seen = new Uint8Array(gw2*gh2), stack = []; for (let y = T + int(.62*h); y < B - int(.04*h); y++) for (let x = L; x < R; x++) { const j = (y - ya)*gw2 + (x - xa); if (y >= ya && y < yb2 && mask[j] && !seen[j]) { seen[j] = 1; stack.push(j); } }
-      const rowCount = new Int32Array(gh2);
-      while (stack.length) { const j = stack.pop(), x = j % gw2, y = (j - x) / gw2; rowCount[y]++;
-        for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) { const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= gw2 || ny >= gh2) continue; const q = ny*gw2 + nx; if (mask[q] && !seen[q]) { seen[q] = 1; stack.push(q); } } }
-      for (let y = 0; y < gh2; y++) if (rowCount[y] > .06*gw2) { const top = y + ya; if (top < foamRough - .12*h && Math.abs(top - T) < .3*h && gBot - top >= .92*(gBot - T)) { gTop = top; traced = true; } break; } }   // a trace that stops well short has lost the faint top strokes, and is not used
-    const gH = gBot - gTop;
+    const lipX = (stem[0] + stem[1]) / 2;
     // The foam at the lip. A real foam edge is one smooth line across the glass, so one smooth curve is fitted through every
     // clean column near the G. Columns that sit well off that curve (lip ink taken for foam, a bubble, glare) are left out,
     // so a few bad columns beside the lip cannot pull the reading. The same curve is what gets drawn.
@@ -918,11 +883,66 @@ const Vision = (() => {
     const fit30 = smoothFit('foot'), fit50 = smoothFit('half'), near = pts.filter((p, i) => fit30.keep[i]).length >= 3 ? pts.filter((p, i) => fit30.keep[i]) : pts;
     const xLow = Math.min(...near.map(p => p.x), lipX - .3*h), xHigh = Math.max(...near.map(p => p.x), lipX + .3*h), drawn = [];
     for (let i = 0; i <= 24; i++) { const x = xLow + (xHigh - xLow)*i / 24; drawn.push([x, fit30.curve(x)]); }
+    // The lip is the top end of the stem's ink. The print runs along the same slope as the foam's edge, so that slope is used here.
+    const rowMean = (arr, xa, xb, y) => { const r2 = Math.max(0, Math.min(ph - 1, Math.round(y))); let a2 = 0; for (let x = xa; x < xb; x++) a2 += arr[r2*pw + x]; return a2 / Math.max(1, xb - xa); };
+    const yb = T + int(.76*h), foamMid = fit50.curve(lipX), tilt = (fit50.curve(lipX + 1) - fit50.curve(lipX - 1)) / 2;
+    let yy = yb; while (yy > 2 && rowMean(V, sx0, sx1, yy - 1) > mid) yy--;
+    let lipTop = yy, how;
+    if (yy > foamMid + .04*h) {
+      // Dark drink shows above the stem's top, so the top is a plain bright-to-dark step along the stem.
+      how = 'dark above'; const a2 = int(Math.max(0, lipTop - .12*h)), b2 = int(Math.min(ph, lipTop + .12*h)), pr = new Float32Array(Math.max(1, b2 - a2));
+      for (let y = a2; y < b2; y++) pr[y - a2] = rowMean(V, sx0, sx1, y);
+      const f = fitEdge(Float32Array.from(pr).reverse(), b2 - lipTop); if (f) lipTop = b2 - f.half;
+    } else {
+      // The stem runs up into the foam. Foam is as pale as ink, and just above the drink the foam's own colour is washed out in a thin
+      // band, so neither brightness nor colour on its own shows where the ink stops (colour alone put the lip too high in exactly the
+      // close splits this game is about). What does show it: where there is ink, the stem's columns look like this photo's ink and unlike
+      // the bare columns beside them at the same height along the print. Each row is scored from 0 (same as the bare columns) to 1 (ink).
+      const next = runs[at + 2], hw = hollow[1] - hollow[0] + 1, gw2 = next && !next[2] ? next[1] - next[0] + 1 : 0, useGap = gw2 >= 4;
+      const nx0 = useGap ? next[0] + int(.2*gw2) : hollow[0] + int(.1*hw), nx1 = Math.max(nx0 + 1, useGap ? Math.min(next[0] + int(.8*gw2), next[0] + stw) : hollow[0] + int(.45*hw));
+      const shift = tilt*((nx0 + nx1) / 2 - lipX), i0 = Math.max(int(fit30.curve(lipX) + .06*h), T + int(.6*h)), i1 = T + int(.86*h);
+      const ink3 = [0, 1, 2].map(ch => { let a2 = 0, n = 0; for (let y = i0; y <= i1; y++) { a2 += rowMean(C[ch], sx0, sx1, y); n++; } return n ? a2 / n : 0; });
+      const top = Math.max(1, T + int(.12*h)), n01 = new Float32Array(Math.max(1, yb - top + 1)), sure = new Uint8Array(n01.length);
+      for (let y = top; y <= yb; y++) { let num = 0, den = 0; for (let ch = 0; ch < 3; ch++) { const S = rowMean(C[ch], sx0, sx1, y), N = rowMean(C[ch], nx0, nx1, y + shift); num += (S - N)*(ink3[ch] - N); den += (ink3[ch] - N)**2; }
+        sure[y - top] = den >= 144 ? 1 : 0; n01[y - top] = den >= 144 ? Math.max(-.5, Math.min(1.5, num / den)) : 0; }
+      const calm = smooth(n01, Math.max(1, .012*h)); let k = yb - top; while (k > 0 && calm[k - 1] > .5) k--; lipTop = top + k;
+      let told = 0, rowsAbove = 0; for (let y = Math.max(top, lipTop - int(.1*h)); y < lipTop; y++) { rowsAbove++; told += sure[y - top]; }
+      how = rowsAbove && told >= .6*rowsAbove ? 'by colour' : 'not seen';
+      const a2 = int(Math.max(top, lipTop - .14*h)), b2 = int(Math.min(yb, lipTop + .14*h)), pr = new Float32Array(Math.max(1, b2 - a2)); for (let y = a2; y < b2; y++) pr[y - a2] = 100*n01[y - top];
+      const f = fitEdge(Float32Array.from(pr).reverse(), b2 - lipTop); if (f) lipTop = b2 - f.half;
+    }
+    if (how === 'not seen' || !(lipTop > T + .2*h && lipTop < T + .8*h)) { out.why = 'lip not seen'; return out; }
+    // The lip's underside: columns just left of the stem where ink hangs over the dark hollow.
+    const unders = [];
+    for (let xx = Math.max(hollow[0] + int((hollow[1] - hollow[0]) / 2), stem[0] - int(.9*stw)); xx < stem[0]; xx++) { let y2 = yb; if (pale(y2*pw + xx)) continue;
+      while (y2 > 2 && !pale((y2 - 1)*pw + xx)) y2--; if (y2 > lipTop + .015*h && y2 < lipTop + .2*h) unders.push(y2); }
+    const under = unders.length >= Math.max(2, int(.02*h)) ? med(unders) : null, thick = under !== null ? under - lipTop : .06*h, lipMid = lipTop + thick / 2;
+    // The G's bottom from its own ink.
+    let gBot = B; for (let y = Math.min(ph - 1, int(B + .2*h)); y > T + int(.5*h); y--) if (frac(Math.max(0, L - int(.1*w)), Math.min(pw, R + int(.1*w)), y, y + 1, pale) > .06) { gBot = y; break; }
+    // The G's top: mask the whole letter, including the part over foam. Print over foam can be too faint for one cut-off across the
+    // picture, yet it still stands apart from the foam right round it. So each pixel is compared with the average warmth and
+    // brightness of its own neighbourhood, and the letter is grown as one connected shape from its certain ink below the foam.
+    let gTop = T, traced = false;
+    { const foamRough = edges.slice().sort((p, q) => Math.abs(p.x - lipX) - Math.abs(q.x - lipX))[0].half, xa = Math.max(0, L - int(.12*w)), xb = Math.min(pw, R + int(.12*w)), ya = Math.max(0, int(T - .35*h)), yb2 = Math.min(ph, int(gBot + 2));
+      const rad = Math.max(2, int(.27*h)), W1 = pw + 1, IW = new Float64Array(W1*(ph + 1)), IV = new Float64Array(W1*(ph + 1));
+      for (let y = 0; y < ph; y++) { let rw = 0, rv = 0; for (let x = 0; x < pw; x++) { const i = y*pw + x; rw += warmAt(i); rv += V[i]; IW[(y + 1)*W1 + x + 1] = IW[y*W1 + x + 1] + rw; IV[(y + 1)*W1 + x + 1] = IV[y*W1 + x + 1] + rv; } }
+      const mean = (I, x, y) => { const a = Math.max(0, x - rad), b = Math.min(pw, x + rad + 1), c = Math.max(0, y - rad), d = Math.min(ph, y + rad + 1); return (I[d*W1 + b] - I[c*W1 + b] - I[d*W1 + a] + I[c*W1 + a]) / ((b - a)*(d - c)); };
+      const dws = [], dvs = []; for (let y = fa; y < fb; y += 2) for (let x = cl0; x < cl1; x += 2) { const i = y*pw + x; dws.push(mean(IW, x, y) - warmAt(i)); dvs.push(Math.abs(V[i] - mean(IV, x, y))); }
+      const nw = mad(dws, med(dws)) + 1e-4, nv = mad(dvs, med(dvs)) + .5, tw = Math.max(4*nw, .18*Math.max(far, .05)), tv = Math.max(5*nv, 14);
+      const gw2 = xb - xa, gh2 = yb2 - ya, mask = new Uint8Array(gw2*gh2);
+      for (let y = ya; y < yb2; y++) for (let x = xa; x < xb; x++) { const i = y*pw + x; if (!pale(i)) continue;
+        if (y > foamRough + .03*h || isInk(i) || mean(IW, x, y) - warmAt(i) > tw || Math.abs(V[i] - mean(IV, x, y)) > tv) mask[(y - ya)*gw2 + (x - xa)] = 1; }
+      const seen = new Uint8Array(gw2*gh2), stack = []; for (let y = T + int(.62*h); y < B - int(.04*h); y++) for (let x = L; x < R; x++) { const j = (y - ya)*gw2 + (x - xa); if (y >= ya && y < yb2 && mask[j] && !seen[j]) { seen[j] = 1; stack.push(j); } }
+      const rowCount = new Int32Array(gh2);
+      while (stack.length) { const j = stack.pop(), x = j % gw2, y = (j - x) / gw2; rowCount[y]++;
+        for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) { const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= gw2 || ny >= gh2) continue; const q = ny*gw2 + nx; if (mask[q] && !seen[q]) { seen[q] = 1; stack.push(q); } } }
+      for (let y = 0; y < gh2; y++) if (rowCount[y] > .06*gw2) { const top = y + ya; if (top < foamRough - .12*h && Math.abs(top - T) < .3*h && gBot - top >= .92*(gBot - T)) { gTop = top; traced = true; } break; } }   // a trace that stops well short has lost the faint top strokes, and is not used
+    const gH = gBot - gTop;
     const f50 = fit50.at, f30 = fit30.at, back = v => y0 + v / U;
     return {ok: true, how, whole: under !== null, separable, both: near.some(p => p.x < lipX) && near.some(p => p.x > lipX), columns: edges.length,
             gap30: (lipTop - f30) / gH*100, gap50: (lipTop - f50) / gH*100, fade: med(near.map(p => p.width)) / gH*100,
-            lip: back(lipTop), lipMid: back(lipMid), lipX: x0 + lipX / U, foam: back(f30), foamHalf: back(f50), top: back(gTop), traced, bottom: back(gBot), thick: thick / U,
-            edge: drawn.map(d => [x0 + d[0] / U, back(d[1])]), columnsUsed: near.length, raw: edges.map(e => [x0 + e.x / U, back(e.foot)]), stem: [x0 + stem[0] / U, x0 + (stem[1] + 1) / U]};
+            lip: back(lipTop), lipMid: back(lipMid), lipX: x0 + lipX / U, foam: back(f50), foamFoot: back(f30), foamHalf: back(f50), top: back(gTop), traced, bottom: back(gBot), thick: thick / U,
+            slope: tilt, edge: drawn.map(d => [x0 + d[0] / U, back(fit50.curve(d[0]))]), columnsUsed: near.length, raw: edges.map(e => [x0 + e.x / U, back(e.foot)]), stem: [x0 + stem[0] / U, x0 + (stem[1] + 1) / U]};
   }
 
   // ---- The glass first ---------------------------------------------------------------------------
@@ -1141,7 +1161,7 @@ const Vision = (() => {
     } else return {lines: [], reason: line.reason, detail: 'word ' + word.text + ', careful: ' + c.why};
     return {lines: [by(gTop), by(gBot), by(bar + .5), by(foam)], dip: 0, arc, barX: bx(x), measured: close.ok, barSeen: close.ok, close: close.ok ? close.how : close.reason, dots,
       wordRight: bx(m.word.r), sigma: Math.hypot(sigma, close.ok ? 0 : .03*gh, (m.seen ? .06 : .25)*m.hidden*gh*(close.ok ? 0 : 1)) / f, slope: line.ok ? line.slope : 0, form: 'wordmark', hidden: m.hidden, seen: !!m.seen, row: m.row, loose: 1, quality: word.sure,
-      scale: f, centerX: bx((l + r) / 2), box: {l: bx(l), r: bx(r)}, finder: 'word', read: word.text, view: word.view, letter, glass: region.glass};
+      scale: f, centerX: bx((l + r) / 2), box: {l: bx(l), r: bx(r)}, lipSlope: close.ok ? c.slope : 0, check: c.ok ? {foot: +c.gap30.toFixed(1), half: +c.gap50.toFixed(1), fade: +c.fade.toFixed(1), slope: +c.slope.toFixed(3)} : null, finder: 'word', read: word.text, view: word.view, letter, glass: region.glass};
   }
 
   // Read a still: find the glass, then read inside a frame cut round the drink's top edge. A photo

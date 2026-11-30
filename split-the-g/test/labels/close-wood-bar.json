@@ -1,0 +1,57 @@
+{
+ "photo": "close-wood-bar.jpg",
+ "size": [480, 639],
+ "noise": 1.5,
+ "by": "claude-draft",
+ "at": "2026-11-29",
+ "note": "Draft marked by eye on a small copy of the photo. To be corrected by the owner on the original.",
+ "tags": {
+  "drink": "stout",
+  "light": "dim",
+  "background": "dark",
+  "framing": "close",
+  "lean": "upright",
+  "print": "white",
+  "glass": "guinness"
+ },
+ "g": {
+  "top": [169, 264.5],
+  "bottom": [169, 307.6],
+  "bar": [175, 286.5],
+  "left": [157, 286],
+  "right": [181, 286]
+ },
+ "rim": [
+  [137, 279.5],
+  [150, 283],
+  [185, 285],
+  [215, 285.5],
+  [250, 285],
+  [285, 283],
+  [310, 279],
+  [326, 272]
+ ],
+ "print": [
+  [169, 307.6],
+  [197, 307],
+  [235, 306],
+  [262, 305],
+  [283, 303],
+  [300, 301],
+  [318, 299.5]
+ ],
+ "left": [
+  [132.4, 220],
+  [134, 270],
+  [138, 300],
+  [144, 340],
+  [148, 360]
+ ],
+ "right": [
+  [337, 220],
+  [336, 270],
+  [331, 300],
+  [323, 340],
+  [319, 360]
+ ]
+}

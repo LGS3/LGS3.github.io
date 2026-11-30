@@ -1,0 +1,36 @@
+{
+ "photo": "example-glass.webp",
+ "size": [960, 960],
+ "noise": 2,
+ "by": "claude-draft",
+ "at": "2026-11-29",
+ "note": "Draft marked by eye on a small copy of the photo. To be corrected by the owner on the original.",
+ "tags": {
+  "drink": "root beer",
+  "light": "bright",
+  "background": "none",
+  "framing": "close",
+  "lean": "upright",
+  "print": "white",
+  "glass": "own G"
+ },
+ "g": {
+  "top": [475, 393.6],
+  "bottom": [475, 579.8],
+  "bar": [530, 490.5],
+  "left": [380.4, 488],
+  "right": [569.6, 490]
+ },
+ "rim": [
+  [270, 378],
+  [340, 379.5],
+  [410, 380],
+  [480, 380],
+  [550, 379.5],
+  [620, 378],
+  [690, 375.5]
+ ],
+ "print": [
+  [475, 579.8]
+ ]
+}

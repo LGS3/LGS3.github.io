@@ -1,0 +1,58 @@
+{
+ "photo": "guinness-pub-pink-blur.jpg",
+ "size": [1512, 2016],
+ "noise": 5,
+ "by": "claude-draft",
+ "at": "2026-11-29",
+ "note": "Draft marked by eye on a small copy of the photo. To be corrected by the owner on the original.",
+ "tags": {
+  "drink": "stout",
+  "light": "coloured",
+  "background": "dark",
+  "framing": "close",
+  "lean": "upright",
+  "print": "white",
+  "glass": "guinness",
+  "view": "from above",
+  "blur": "yes"
+ },
+ "g": {
+  "top": [452, 1000],
+  "bottom": [452, 1154],
+  "bar": [470, 1082],
+  "left": [387, 1080],
+  "right": [517, 1080]
+ },
+ "rim": [
+  [198, 970.6],
+  [238, 1007],
+  [297, 1037],
+  [370.6, 1055],
+  [503, 1067.6],
+  [635, 1070],
+  [782, 1062.5],
+  [885, 1048],
+  [981, 1018],
+  [1054, 970.6]
+ ],
+ "print": [
+  [452, 1154],
+  [584, 1160],
+  [665, 1157],
+  [768, 1132],
+  [856, 1110],
+  [944, 1096],
+  [996, 1073],
+  [1054, 1051]
+ ],
+ "left": [
+  [172, 823],
+  [183, 934]
+ ],
+ "right": [
+  [1102, 823],
+  [1095, 919],
+  [1050, 1191],
+  [1042, 1260]
+ ]
+}

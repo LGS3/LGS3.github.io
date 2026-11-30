@@ -1,0 +1,13 @@
+{
+  "name": "split-the-g",
+  "private": true,
+  "description": "Static site. No build step. These dev tools only run the tests and the scorecard.",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "eval": "node tools/eval.js"
+  },
+  "devDependencies": {
+    "onnxruntime-web": "^1.17.3",
+    "sharp": "^0.34.0"
+  }
+}

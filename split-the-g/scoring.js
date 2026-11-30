@@ -14,12 +14,17 @@ const Scoring = (() => {
     return {percent, sigma: Math.hypot(wobble, fit, grain), frames: readings.length, pixel: median(readings.map(r => 100 / (r.px || r.h)))};
   }
   // Two gaps closer than this cannot be told apart by the camera.
-  const tolerance = (a, b) => Math.max(.5, Math.hypot(a.sigma || 0, b.sigma || 0));
-  // Smallest gap first. Everyone the camera cannot separate from the best shares first place.
+  // How much room there is to miss in, in G-heights: from the lip up to the rim, and from the lip down to the base.
+  const glass = {above: 6.5, below: 9};
+  const room = turn => turn.percent > 0 ? glass.above : glass.below;
+  // The miss as a percentage of that room. 0 is perfect, 100 is the rim or the base.
+  const miss = turn => Math.min(100, Math.abs(turn.percent) / room(turn));
+  const tolerance = (a, b) => Math.max(.5 / glass.below, Math.hypot((a.sigma || 0) / room(a), (b.sigma || 0) / room(b)));
+  // Smallest miss first. Everyone the camera cannot separate from the best shares first place.
   function rank(turns) {
-    const sorted = turns.slice().sort((a, b) => scored(a) && scored(b) ? Math.abs(a.percent) - Math.abs(b.percent) : scored(b) - scored(a));
+    const sorted = turns.slice().sort((a, b) => scored(a) && scored(b) ? miss(a) - miss(b) : scored(b) - scored(a));
     const best = sorted[0];
-    return sorted.map((turn, index) => ({...turn, rank: best && scored(best) && scored(turn) && Math.abs(turn.percent) - Math.abs(best.percent) <= tolerance(best, turn) ? 1 : index + 1}));
+    return sorted.map((turn, index) => ({...turn, rank: best && scored(best) && scored(turn) && miss(turn) - miss(best) <= tolerance(best, turn) ? 1 : index + 1}));
   }
   const confidence = turn => !scored(turn) ? 'No reading' : turn.manual ? 'Marked by hand' : turn.estimated ? 'Estimated' : (turn.sigma ?? 0) <= 1.5 ? 'Clear read' : turn.sigma <= 4 ? 'Fair read' : 'Rough read';
   function describe(turn, heightMM) {
@@ -41,10 +46,10 @@ const Scoring = (() => {
   const points = turn => scored(turn) ? Math.max(0, Math.round(100 - 2*Math.max(0, Math.abs(turn.percent) - band(turn)))) : null;
   function verdict(turn) {
     if (!scored(turn)) return 'No reading';
-    const score = points(turn), gap = Math.abs(turn.percent), way = turn.percent > 0 ? 'high' : 'low';
-    const grade = score >= 95 ? 'Perfect split' : score >= 85 ? 'Great split' : score >= 70 ? 'Good split' : score >= 40 ? 'Wide split' : score >= 1 ? 'Barely split' : 'Missed the G';
+    const score = 100 - miss(turn), gap = Math.abs(turn.percent), way = turn.percent > 0 ? 'high' : 'low';
+    const grade = score >= 99.5 ? 'Perfect split' : score >= 98.5 ? 'Great split' : score >= 97 ? 'Good split' : score >= 90 ? 'Wide split' : score >= 1 ? 'Barely split' : 'Missed the glass';
     if (gap <= Math.max(DEAD_ON, band(turn))) return grade + ' · on the line';
-    return grade + ' · ' + (score >= 70 ? 'a touch ' + way : 'too ' + way);
+    return grade + ' · ' + (score >= 97 ? 'a touch ' + way : 'too ' + way);
   }
   // The second score: how far the foam's edge is from the lip in real millimetres. Unlike the points it never
   // runs out, so two bad splits can still be told apart. A Guinness pint's G is about 12 mm tall; a measured
@@ -57,6 +62,13 @@ const Scoring = (() => {
     const size = mm >= 10 ? (mm / 10).toFixed(1) + ' cm' : mm.toFixed(1) + ' mm';
     return (known ? '' : 'about ') + size + (mm < .05 ? ' from' : ' ' + way) + ' the lip';
   }
-  return {median, combine, tolerance, rank, confidence, describe, scored, points, verdict, distance, USUAL_G_MM};
+  const mm = (turn, heightMM) => scored(turn) ? Math.abs(turn.percent) / 100 * (heightMM > 0 ? heightMM : USUAL_G_MM) : null;
+  // The score the players see. 100% is the foam line exactly on the top of the G's lip. A miss is counted against the room
+  // there was to miss in: from the lip up to the rim for a line that is too high, from the lip down to the base for one
+  // that is too low. So 0% means the line is at the rim or at the base. The room is given in G-heights; the starting
+  // values were measured on a photo of a Guinness pint and can be changed in the options.
+  const big = turn => { if (!scored(turn)) return '–'; const v = Math.max(0, 100 - miss(turn)); return v >= 99.95 ? '100' : v.toFixed(1); };
+  const side = turn => !scored(turn) ? '' : turn.pixel && Math.abs(turn.percent) <= .5*turn.pixel || big(turn) === '100' ? 'on the line' : turn.percent > 0 ? 'above' : 'below';
+  return {glass, miss, mm, big, side, median, combine, tolerance, rank, confidence, describe, scored, points, verdict, distance, USUAL_G_MM};
 })();
 if (typeof module !== 'undefined') module.exports = Scoring;

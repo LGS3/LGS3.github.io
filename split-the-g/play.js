@@ -88,7 +88,7 @@ const Play = (() => {
   }
   const beats = (a, b) => { // does glass a beat glass b, or is it too close to call?
     const sa = Score.scored(a), sb = Score.scored(b); if (!sa && !sb) return 'tie'; if (sa !== sb) return sa ? 'a' : 'b';
-    const d = Math.abs(a.percent) - Math.abs(b.percent); return Math.abs(d) < Score.tolerance(a, b) ? 'tie' : d < 0 ? 'a' : 'b'; };
+    const d = Score.miss(a) - Score.miss(b); return Math.abs(d) < Score.tolerance(a, b) ? 'tie' : d < 0 ? 'a' : 'b'; };
   function work(start, events) {
     // First pass: what has been crossed out, and who each glass ended up belonging to.
     const live = [], owner = {};
